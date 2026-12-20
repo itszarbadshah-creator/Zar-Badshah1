@@ -18,6 +18,7 @@ import CartView from './components/CartView';
 import CheckoutView from './components/CheckoutView';
 import OrderTrackingView from './components/OrderTrackingView';
 import ThankYouView from './components/ThankYouView';
+import AdminOrdersView from './components/AdminOrdersView';
 
 export default function App() {
   // Only live products are shown in the storefront; hidden ones are "coming soon"
@@ -100,6 +101,7 @@ export default function App() {
       case 'wishlist': return '#/wishlist';
       case 'cart': return '#/cart';
       case 'thank-you': return '#/thank-you';
+      case 'admin-orders': return '#/admin-orders';
       case 'checkout': return '#/checkout';
       case 'order-tracking': return '#/track-order';
       default: return '#/';
@@ -137,7 +139,8 @@ export default function App() {
       cart: 'cart',
       checkout: 'checkout',
       'track-order': 'order-tracking',
-      'thank-you': 'thank-you'
+      'thank-you': 'thank-you',
+      'admin-orders': 'admin-orders'
     };
     setSelectedProductId(null);
     setSelectedCollection(null);
@@ -421,6 +424,8 @@ export default function App() {
             onNavigate={handleNavigate}
           />
         );
+      case 'admin-orders':
+        return <AdminOrdersView />;
       default:
         return (
           <HomeView

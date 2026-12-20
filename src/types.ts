@@ -43,4 +43,4 @@ export interface WishlistItem {
   product: Product;
 }
 
-export type PageId = 'home' | 'shop' | 'men' | 'women' | 'unisex' | 'about' | 'contact' | 'faqs' | 'policies' | 'product-detail' | 'wishlist' | 'cart' | 'checkout' | 'order-tracking' | 'thank-you';
+export type PageId = 'home' | 'shop' | 'men' | 'women' | 'unisex' | 'about' | 'contact' | 'faqs' | 'policies' | 'product-detail' | 'wishlist' | 'cart' | 'checkout' | 'order-tracking' | 'thank-you' | 'admin-orders';

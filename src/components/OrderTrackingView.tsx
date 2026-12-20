@@ -13,80 +13,57 @@ export default function OrderTrackingView({
 }: OrderTrackingViewProps) {
   
   const [searchRef, setSearchRef] = useState(initialOrderRef || '');
+  const [searchPhone, setSearchPhone] = useState('');
   const [activeOrder, setActiveOrder] = useState<any | null>(null);
   const [searchError, setSearchError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  // Default simulated past orders so users can play with tracking even without completing a new purchase!
-  const mockOrders: Record<string, any> = {
-    'ZP-78241': {
-      orderId: 'ZP-78241',
-      items: [
-        { name: 'White Oud', size: '50ml', quantity: 1, price: 3850 },
-        { name: 'Dream', size: '100ml', quantity: 1, price: 6000 }
-      ],
-      customerName: 'Ahmad Bilal',
-      phone: '03331234567',
-      address: 'Phase 5, DHA, Lahore',
-      paymentMethod: 'cod',
-      subtotal: 9850,
-      discount: 1000,
-      total: 8850,
-      date: 'July 05, 2026',
-      status: 'In Transit',
-      courier: 'Leopards Courier',
-      trackingNo: 'LEO-9824112'
-    },
-    'ZP-10492': {
-      orderId: 'ZP-10492',
-      items: [
-        { name: 'Laila', size: '50ml', quantity: 1, price: 3450 }
-      ],
-      customerName: 'Ayesha Malik',
-      phone: '03217654321',
-      address: 'Clifton Block 4, Karachi',
-      paymentMethod: 'easypaisa',
-      subtotal: 3450,
-      discount: 0,
-      total: 3450,
-      date: 'July 02, 2026',
-      status: 'Delivered',
-      courier: 'TCS Pakistan',
-      trackingNo: 'TCS-1049288'
+  const fetchOrder = async (ref: string, phone: string) => {
+    setLoading(true);
+    setSearchError('');
+    try {
+      const res = await fetch(`/api/track?ref=${encodeURIComponent(ref)}&phone=${encodeURIComponent(phone)}`);
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error('not found');
+      setActiveOrder(data.order);
+    } catch {
+      setActiveOrder(null);
+      setSearchError('Order nahi mila. Order number aur phone number dobara check karen — dono wahi hon jo order ke waqt diye thay.');
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (savedOrderDetails) {
-      setActiveOrder(savedOrderDetails);
-      setSearchRef(savedOrderDetails.orderId);
-    } else if (initialOrderRef && mockOrders[initialOrderRef]) {
-      setActiveOrder(mockOrders[initialOrderRef]);
+    const saved = savedOrderDetails || (() => {
+      try {
+        const raw = localStorage.getItem('zarbadshah-last-order');
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    })();
+    if (saved && saved.orderId && saved.phone) {
+      setSearchRef(saved.orderId);
+      setSearchPhone(saved.phone);
+      fetchOrder(saved.orderId, saved.phone);
+    } else if (initialOrderRef) {
+      setSearchRef(initialOrderRef);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialOrderRef, savedOrderDetails]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setSearchError('');
-    setActiveOrder(null);
-
     const ref = searchRef.toUpperCase().trim();
-    if (!ref) return;
-
-    if (savedOrderDetails && savedOrderDetails.orderId === ref) {
-      setActiveOrder(savedOrderDetails);
-    } else if (mockOrders[ref]) {
-      setActiveOrder(mockOrders[ref]);
-    } else {
-      setSearchError('Order reference not found. Try testing with ZP-78241 or ZP-10492.');
-    }
+    if (!ref || !searchPhone.trim()) return;
+    fetchOrder(ref, searchPhone.trim());
   };
 
   // Helper to get active step index
   const getActiveStepIndex = (status: string): number => {
     switch (status) {
       case 'Order Received': return 0;
-      case 'Processed': return 1;
-      case 'In Transit': return 2;
+      case 'Confirmed': return 1;
+      case 'Dispatched': return 2;
       case 'Delivered': return 3;
       default: return 0;
     }
@@ -94,10 +71,10 @@ export default function OrderTrackingView({
 
   // Timeline step descriptions
   const steps = [
-    { title: 'Order Registered', desc: 'Scent request received and queued for compilation.' },
-    { title: 'Formulation Verified', desc: 'Liquids checked, packaged in thick frosted glass.' },
-    { title: 'Dispatched (Logistics)', desc: 'Handed over securely to elite courier partners.' },
-    { title: 'Delivered', desc: 'Parcel received elegantly at your doorstep.' }
+    { title: 'Order Received', desc: 'Aap ka order mil gaya hai.' },
+    { title: 'Confirmed', desc: 'Order confirm ho gaya, packing ho rahi hai.' },
+    { title: 'Dispatched', desc: 'Parcel courier (TCS / Leopards) ko de diya gaya hai.' },
+    { title: 'Delivered', desc: 'Parcel aap tak pohanch gaya.' }
   ];
 
   return (
@@ -108,7 +85,7 @@ export default function OrderTrackingView({
         <span className="text-[10px] text-gold-400 font-bold uppercase tracking-[0.35em] block">MONITOR DISPATCH</span>
         <h1 className="text-3xl font-display font-bold text-white tracking-wider">Royal Order Tracking</h1>
         <p className="text-gray-500 text-xs font-sans">
-          Enter your unique order identifier (e.g., ZP-78241) to monitor packaging, formulation, and dispatch progress.
+          Apna order number aur phone number likhen taake order ki mojooda halat dekh saken.
         </p>
         <div className="w-12 h-[1px] bg-gold-400 mx-auto mt-4" />
       </div>
@@ -121,7 +98,7 @@ export default function OrderTrackingView({
               type="text"
               value={searchRef}
               onChange={(e) => setSearchRef(e.target.value)}
-              placeholder="ZP-78241 or ZP-10492"
+              placeholder="ZP-12345"
               className="w-full bg-black text-xs text-white placeholder-gray-600 pl-10 pr-4 py-3 rounded-none border border-gold-400/20 focus:border-gold-400/50 outline-none uppercase font-mono"
               required
               id="order-tracking-input"
@@ -129,12 +106,24 @@ export default function OrderTrackingView({
             <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-500" />
           </div>
           
+          <div className="relative flex-1">
+            <input
+              type="tel"
+              value={searchPhone}
+              onChange={(e) => setSearchPhone(e.target.value)}
+              placeholder="03XXXXXXXXX"
+              className="w-full bg-black text-xs text-white placeholder-gray-600 px-4 py-3 rounded-none border border-gold-400/20 focus:border-gold-400/50 outline-none font-mono"
+              required
+              id="order-tracking-phone-input"
+            />
+          </div>
           <button
             type="submit"
-            className="px-6 py-3 bg-gold-400 hover:bg-gold-300 text-black text-xs font-bold uppercase tracking-widest rounded-none transition-colors cursor-pointer"
+            disabled={loading}
+            className="px-6 py-3 bg-gold-400 hover:bg-gold-300 text-black text-xs font-bold uppercase tracking-widest rounded-none transition-colors cursor-pointer disabled:opacity-50"
             id="order-tracking-search-submit"
           >
-            Track
+            {loading ? '...' : 'Track'}
           </button>
         </form>
 
@@ -144,7 +133,7 @@ export default function OrderTrackingView({
 
         {!activeOrder && !searchError && (
           <p className="text-gray-550 text-[10px] mt-3 text-center font-sans">
-            Quick demo references: <strong className="text-gold-400">ZP-78241</strong> (In Transit) or <strong className="text-gold-400">ZP-10492</strong> (Delivered).
+            Order number aap ko order ke baad wale page aur WhatsApp slip par mila tha.
           </p>
         )}
       </div>
@@ -164,15 +153,19 @@ export default function OrderTrackingView({
               <p className="text-gold-400 font-bold text-sm uppercase tracking-wide">{activeOrder.status}</p>
             </div>
             <div className="space-y-1">
-              <span className="text-[10px] text-gray-500 uppercase font-semibold">Courier / Dispatch Partner</span>
+              <span className="text-[10px] text-gray-500 uppercase font-semibold">Payment / Sheher</span>
               <p className="text-white font-semibold text-sm">
-                {activeOrder.courier || 'Pending Logistics Assignment'}
+                {activeOrder.paymentMethod === 'easypaisa' ? 'EasyPaisa' : 'Cash on Delivery'}
               </p>
-              {activeOrder.trackingNo && (
-                <span className="text-[10px] text-gray-500 font-mono">No: {activeOrder.trackingNo}</span>
-              )}
+              <span className="text-[10px] text-gray-500 font-mono">{activeOrder.city || ''}</span>
             </div>
           </div>
+
+          {activeOrder.status === 'Cancelled' && (
+            <div className="p-5 bg-red-500/10 border border-red-400/30 text-red-300 text-sm text-center">
+              Ye order cancel ho chuka hai. Sawal ho to WhatsApp karen: 0300-1211872
+            </div>
+          )}
 
           {/* Glowing Milestones Timeline */}
           <div className="bg-plum-900 border border-gold-400/20 p-8 rounded-none relative overflow-hidden">

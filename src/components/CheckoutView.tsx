@@ -33,7 +33,6 @@ export default function CheckoutView({
   // Payment methods selection
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'easypaisa'>('cod');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [createdOrder, setCreatedOrder] = useState<any | null>(null);
 
   // Math totals
   const subtotal = useMemo(() => {
@@ -149,22 +148,9 @@ Please verify my order. Thank you!`;
     }, 600);
   };
 
-  // Re-open the WhatsApp order slip (backup button on success screen)
-  const handleWhatsAppRedirect = () => {
-    if (!createdOrder) return;
-    const url = `https://wa.me/923001211872?text=${encodeURIComponent(buildSlipMessage(createdOrder))}`;
-    window.open(url, '_blank');
-  };
-
-  const handleFinishAndClear = () => {
-    onClearCart();
-    onNavigate('order-tracking');
-  };
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-in fade-in duration-300" id="checkout-view-container">
       
-      {!createdOrder ? (
         /* ACTIVE CHECKOUT FORM */
         <div>
           
@@ -405,96 +391,6 @@ Please verify my order. Thank you!`;
           </form>
 
         </div>
-      ) : (
-        /* SUCCESS ORDER SCREEN */
-        <div className="max-w-xl mx-auto p-8 sm:p-10 bg-plum-900 border border-gold-400/20 rounded-none shadow-2xl text-center space-y-6 font-sans relative" id="checkout-success-container">
-          
-          <div className="relative inline-block mb-4 animate-bounce">
-            <div className="w-20 h-20 bg-gold-400/10 border border-gold-400/30 rounded-none flex items-center justify-center mx-auto relative">
-              <Logo variant="emblem" size="xs" className="h-12 w-12" />
-              <div className="absolute -bottom-1 -right-1 bg-emerald-500 text-black rounded-full p-1 border border-black shadow-lg">
-                <Check className="w-3.5 h-3.5 stroke-[3px]" />
-              </div>
-            </div>
-          </div>
-
-          <span className="text-[10px] text-gold-400 font-bold uppercase tracking-[0.3em] block">SPLENDID CHOICE!</span>
-          
-          <h2 className="text-2xl sm:text-3xl font-display text-white font-bold tracking-wider">
-            Your Scent Order is Registered!
-          </h2>
-
-          <div className="bg-black/60 border border-gold-400/20 p-5 rounded-none text-xs text-gray-300 text-left space-y-3 font-sans">
-            <p className="flex justify-between border-b border-gold-400/10 pb-2">
-              <span className="text-gray-500 font-medium">Order Reference:</span>
-              <strong className="text-white font-mono text-sm">{createdOrder.orderId}</strong>
-            </p>
-            <p className="flex justify-between border-b border-gold-400/10 pb-2">
-              <span className="text-gray-500 font-medium">Recipient Name:</span>
-              <span className="text-white font-medium">{createdOrder.customerName}</span>
-            </p>
-            <p className="flex justify-between border-b border-gold-400/10 pb-2">
-              <span className="text-gray-500 font-medium">Grand Total:</span>
-              <strong className="text-gold-300 font-mono text-sm">{formatPKR(createdOrder.total)}</strong>
-            </p>
-            <div className="border-b border-gold-400/10 pb-2 space-y-1">
-              <span className="text-gray-500 font-medium block">Items:</span>
-              {createdOrder.items.map((item: any, i: number) => (
-                <p key={i} className="flex justify-between">
-                  <span className="text-white">{item.name} ({item.size}) x{item.quantity}</span>
-                  <span className="text-gold-300 font-mono">{formatPKR(item.price * item.quantity)}</span>
-                </p>
-              ))}
-            </div>
-            <p className="flex justify-between border-b border-gold-400/10 pb-2">
-              <span className="text-gray-500 font-medium">Payment Method:</span>
-              <span className="text-white font-medium">{createdOrder.paymentMethod === 'easypaisa' ? 'EasyPaisa' : 'Cash on Delivery'}</span>
-            </p>
-            <p className="flex justify-between">
-              <span className="text-gray-500 font-medium">Estimated Arrival:</span>
-              <span className="text-white font-medium">In 2 - 4 Working Days</span>
-            </p>
-          </div>
-
-          {/* Prompt regarding manual WhatsApp click */}
-          <div className="p-4 bg-emerald-950/20 border border-emerald-500/20 rounded-none text-xs text-emerald-400 leading-relaxed space-y-2 text-left">
-            <span className="font-semibold block text-[11px] uppercase tracking-wider text-white flex items-center gap-1.5">
-              <MessageSquare className="w-4 h-4 text-emerald-400 animate-pulse" />
-              <span>YOUR ORDER SLIP IS READY ON WHATSAPP</span>
-            </span>
-            <p className="text-[11px] text-gray-300">
-              Your complete order slip has opened in WhatsApp for our hotline <strong>(0300 1211872)</strong> — please press <strong>Send</strong> there so we can verify and dispatch your order on priority. If WhatsApp did not open, tap the button below.
-            </p>
-          </div>
-
-          {/* Action Row buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 pt-4 justify-center">
-            
-            {/* WhatsApp receipt submission */}
-            <button
-              onClick={handleWhatsAppRedirect}
-              className="px-6 py-3.5 bg-emerald-600 hover:bg-emerald-550 text-white text-xs font-bold uppercase tracking-widest rounded-none transition-colors flex items-center justify-center gap-2 cursor-pointer flex-1"
-              id="checkout-whatsapp-redirect-btn"
-            >
-              <MessageSquare className="w-4 h-4" />
-              <span>Send Slip on WhatsApp</span>
-            </button>
-
-            {/* In-app Tracking panel */}
-            <button
-              onClick={handleFinishAndClear}
-              className="px-6 py-3.5 bg-neutral-900 hover:bg-neutral-800 border border-gold-400/20 hover:border-gold-400 text-gold-300 text-xs font-bold uppercase tracking-widest rounded-none transition-colors flex items-center justify-center gap-2 cursor-pointer flex-1"
-              id="checkout-finish-and-track-btn"
-            >
-              <Truck className="w-4 h-4" />
-              <span>Track Royal Order</span>
-            </button>
-
-          </div>
-
-        </div>
-      )}
-
     </div>
   );
 }
