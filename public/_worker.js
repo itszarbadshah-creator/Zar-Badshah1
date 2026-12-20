@@ -6,7 +6,7 @@ export default {
     if (url.pathname === '/api/order' && request.method === 'POST') {
       try {
         const o = await request.json();
-        if (!o.orderId || !o.customerName || !o.phone || !Array.isArray(o.items) || o.items.length === 0) {
+        if (!o.customerName || !o.phone || !Array.isArray(o.items) || o.items.length === 0) {
           return Response.json({ ok: false, error: 'missing fields' }, { status: 400 });
         }
         await env.DB.prepare(
@@ -28,15 +28,25 @@ export default {
           )`
         ).run();
         await env.DB.prepare(
-          `INSERT OR IGNORE INTO orders (order_id, customer_name, phone, email, address, city, items, subtotal, discount, total, payment_method)
+          `CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, value INTEGER NOT NULL DEFAULT 0)`
+        ).run();
+        const counter = await env.DB.prepare(
+          `INSERT INTO counters (name, value) VALUES ('order_seq', 1)
+           ON CONFLICT(name) DO UPDATE SET value = value + 1
+           RETURNING value`
+        ).first();
+        const seq = counter ? Number(counter.value) : 1;
+        const orderId = 'ZB-' + String(seq).padStart(3, '0');
+        await env.DB.prepare(
+          `INSERT INTO orders (order_id, customer_name, phone, email, address, city, items, subtotal, discount, total, payment_method)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         ).bind(
-          String(o.orderId), String(o.customerName), String(o.phone), String(o.email || ''),
+          orderId, String(o.customerName), String(o.phone), String(o.email || ''),
           String(o.address || ''), String(o.city || ''), JSON.stringify(o.items),
           Number(o.subtotal || 0), Number(o.discount || 0), Number(o.total || 0),
           String(o.paymentMethod || 'cod')
         ).run();
-        return Response.json({ ok: true, orderId: o.orderId });
+        return Response.json({ ok: true, orderId });
       } catch (e) {
         return Response.json({ ok: false, error: 'server error' }, { status: 500 });
       }

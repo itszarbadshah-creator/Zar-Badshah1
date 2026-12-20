@@ -98,7 +98,7 @@ export default function OrderTrackingView({
               type="text"
               value={searchRef}
               onChange={(e) => setSearchRef(e.target.value)}
-              placeholder="ZP-12345"
+              placeholder="ZB-001"
               className="w-full bg-black text-xs text-white placeholder-gray-600 pl-10 pr-4 py-3 rounded-none border border-gold-400/20 focus:border-gold-400/50 outline-none uppercase font-mono"
               required
               id="order-tracking-input"

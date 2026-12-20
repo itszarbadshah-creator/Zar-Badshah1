@@ -75,7 +75,7 @@ Please verify my order. Thank you!`;
   };
 
   // Handle Order Placement: save order to backend (Netlify Forms) + open WhatsApp slip
-  const handlePlaceOrder = (e: React.FormEvent) => {
+  const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!billingName || !billingPhone || !billingAddress || !billingCity) return;
 
@@ -89,7 +89,7 @@ Please verify my order. Thank you!`;
     setIsSubmitting(true);
 
     // 1. Generate unique royal order reference
-    const orderRef = 'ZP-' + Math.floor(10000 + Math.random() * 90000);
+    const orderRef = `ZB-WEB-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const orderDetails = {
       orderId: orderRef,
@@ -111,26 +111,29 @@ Please verify my order. Thank you!`;
       status: 'Order Received'
     };
 
-    // 2. Save the order in the backend (Cloudflare D1 via /api/order)
-    // Backend record: Cloudflare order API (D1 database)
-    fetch('/api/order', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        orderId: orderDetails.orderId,
-        customerName: orderDetails.customerName,
-        phone: orderDetails.phone,
-        email: orderDetails.email || '',
-        address: billingAddress,
-        city: billingCity,
-        items: orderDetails.items,
-        subtotal: orderDetails.subtotal,
-        discount: orderDetails.discount,
-        total: orderDetails.total,
-        paymentMethod: orderDetails.paymentMethod
-      })
-    }).catch(() => { /* WhatsApp slip still carries the order */ });
-
+    // 2. Save the order in the backend; the server assigns the ZB-001 series number
+    let finalOrderId = orderRef;
+    try {
+      const res = await fetch('/api/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: orderDetails.customerName,
+          phone: orderDetails.phone,
+          email: orderDetails.email || '',
+          address: billingAddress,
+          city: billingCity,
+          items: orderDetails.items,
+          subtotal: orderDetails.subtotal,
+          discount: orderDetails.discount,
+          total: orderDetails.total,
+          paymentMethod: orderDetails.paymentMethod
+        })
+      });
+      const data = await res.json();
+      if (data && data.ok && data.orderId) finalOrderId = data.orderId;
+    } catch { /* WhatsApp slip still carries the order with the fallback reference */ }
+    orderDetails.orderId = finalOrderId;
 
     // 3. Keep a copy on this device for order tracking
     try { localStorage.setItem('zarbadshah-last-order', JSON.stringify(orderDetails)); } catch { /* ignore */ }
@@ -142,7 +145,7 @@ Please verify my order. Thank you!`;
     // 5. Go to the Thank You page
     setTimeout(() => {
       setIsSubmitting(false);
-      onSetOrderTrackingReference(orderRef, orderDetails);
+      onSetOrderTrackingReference(finalOrderId, orderDetails);
       onClearCart();
       onNavigate('thank-you');
     }, 600);
