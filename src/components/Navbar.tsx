@@ -84,7 +84,7 @@ export default function Navbar({
               <button
                 key={link.id}
                 onClick={() => handleLinkClick(link.id)}
-                className={`nav-gold-link relative px-3 py-2 text-xs font-semibold tracking-[0.2em] uppercase transition-all duration-200 cursor-pointer ${
+                className={`nav-gold-link relative px-3 py-2 whitespace-nowrap text-xs font-semibold tracking-[0.2em] uppercase transition-all duration-200 cursor-pointer ${
                   activePage === link.id
                     ? 'text-gold-300'
                     : 'text-gray-200 hover:text-gold-300'
@@ -152,7 +152,7 @@ export default function Navbar({
               href="https://wa.me/923001211872?text=Assalamualaikum%20Zarbadshah%2C%20I%20want%20to%20order%20a%20perfume."
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden lg:flex items-center gap-2 px-5 py-2.5 gold-gradient-bg text-black text-[10px] font-bold uppercase tracking-[0.2em] hover:shadow-[0_0_22px_rgba(212,175,55,0.55)] hover:scale-[1.03] transition-all duration-300"
+              className="hidden lg:flex items-center gap-2 px-5 py-2.5 whitespace-nowrap gold-gradient-bg text-black text-[10px] font-bold uppercase tracking-[0.2em] hover:shadow-[0_0_22px_rgba(212,175,55,0.55)] hover:scale-[1.03] transition-all duration-300"
               id="navbar-whatsapp-order-btn"
             >
               Order Now

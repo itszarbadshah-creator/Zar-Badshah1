@@ -177,7 +177,7 @@ export default function ProductDetailView({
               </span>
             )}
             <span className="text-[10px] text-gray-500 italic ml-1">
-              (Price varies for {selectedSize})
+              (Price shown for{' '}{selectedSize})
             </span>
           </div>
 

@@ -295,7 +295,7 @@ export default function HomeView({
               className="group relative h-[380px] bg-plum-900 border border-gold-400/20 rounded-none overflow-hidden cursor-pointer shadow-2xl hover:border-gold-400/60 transition-all duration-300"
               id="category-card-men"
             >
-              <div className="absolute top-6 left-6 font-display text-6xl font-bold text-gold-400/10 z-20 select-none group-hover:text-gold-400/25 transition-all duration-500">01</div>
+              <div className="absolute top-6 left-6 font-display text-5xl font-bold text-gold-400/10 z-20 select-none group-hover:text-gold-400/20 transition-all duration-500">01</div>
               <PerfumeImage 
                 src={products.find(p => p.id === 'majnu')?.image || HERO_IMAGE}
                 alt="Men's Perfume Collection"
@@ -308,7 +308,7 @@ export default function HomeView({
                 <h3 className="text-white font-display text-xl tracking-wider font-semibold group-hover:text-gold-400 transition-colors duration-200">
                   Men's Collection
                 </h3>
-                <p className="text-gray-400 text-xs mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 leading-relaxed max-w-xs">
+                <p className="text-gray-400 text-xs mt-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-300 leading-relaxed max-w-xs">
                   Intense, deep, and royal — Majnu, the scent of bold devotion.
                 </p>
                 <span className="mt-4 px-4 py-1.5 bg-gold-400 text-black text-[9px] font-bold tracking-widest uppercase rounded-none group-hover:bg-gold-300 transition-colors">
@@ -323,7 +323,7 @@ export default function HomeView({
               className="group relative h-[380px] bg-plum-900 border border-gold-400/20 rounded-none overflow-hidden cursor-pointer shadow-2xl hover:border-gold-400/60 transition-all duration-300"
               id="category-card-women"
             >
-              <div className="absolute top-6 left-6 font-display text-6xl font-bold text-gold-400/10 z-20 select-none group-hover:text-gold-400/25 transition-all duration-500">02</div>
+              <div className="absolute top-6 left-6 font-display text-5xl font-bold text-gold-400/10 z-20 select-none group-hover:text-gold-400/20 transition-all duration-500">02</div>
               <PerfumeImage 
                 src={products.find(p => p.id === 'laila')?.image || HERO_IMAGE}
                 alt="Women's Perfume Collection"
@@ -336,7 +336,7 @@ export default function HomeView({
                 <h3 className="text-white font-display text-xl tracking-wider font-semibold group-hover:text-gold-400 transition-colors duration-200">
                   Women's Collection
                 </h3>
-                <p className="text-gray-400 text-xs mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 leading-relaxed max-w-xs">
+                <p className="text-gray-400 text-xs mt-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-300 leading-relaxed max-w-xs">
                   Delicate floral and rich romantic scents — Laila, made for her.
                 </p>
                 <span className="mt-4 px-4 py-1.5 bg-gold-400 text-black text-[9px] font-bold tracking-widest uppercase rounded-none group-hover:bg-gold-300 transition-colors">
@@ -351,7 +351,7 @@ export default function HomeView({
               className="group relative h-[380px] bg-plum-900 border border-gold-400/20 rounded-none overflow-hidden cursor-pointer shadow-2xl hover:border-gold-400/60 transition-all duration-300"
               id="category-card-unisex"
             >
-              <div className="absolute top-6 left-6 font-display text-6xl font-bold text-gold-400/10 z-20 select-none group-hover:text-gold-400/25 transition-all duration-500">03</div>
+              <div className="absolute top-6 left-6 font-display text-5xl font-bold text-gold-400/10 z-20 select-none group-hover:text-gold-400/20 transition-all duration-500">03</div>
               <PerfumeImage 
                 src={products.find(p => p.id === 'dream')?.image || HERO_IMAGE}
                 alt="Unisex Perfume Collection"
@@ -364,7 +364,7 @@ export default function HomeView({
                 <h3 className="text-white font-display text-xl tracking-wider font-semibold group-hover:text-gold-400 transition-colors duration-200">
                   Unisex Collection
                 </h3>
-                <p className="text-gray-400 text-xs mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 leading-relaxed max-w-xs">
+                <p className="text-gray-400 text-xs mt-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-300 leading-relaxed max-w-xs">
                   A transcendent fresh marine wood blend crafted to adapt to anyone.
                 </p>
                 <span className="mt-4 px-4 py-1.5 bg-gold-400 text-black text-[9px] font-bold tracking-widest uppercase rounded-none group-hover:bg-gold-300 transition-colors">
@@ -524,7 +524,7 @@ export default function HomeView({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
             {featuredProducts.map((product) => (
               <ProductCard
                 key={product.id}

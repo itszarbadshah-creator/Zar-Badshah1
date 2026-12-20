@@ -148,6 +148,11 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Always start a new page from the top
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activePage, selectedProductId]);
+
   // Navigating routing helper
   const handleNavigate = (page: PageId) => {
     const targetHash = pageToHash(page);

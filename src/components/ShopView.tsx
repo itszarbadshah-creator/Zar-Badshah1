@@ -33,7 +33,7 @@ export default function ShopView({
     initialCollection || 'all'
   );
   const [selectedIntensity, setSelectedIntensity] = useState<'all' | 'Subtle' | 'Moderate' | 'Intense'>('all');
-  const [priceRange, setPriceRange] = useState<number>(5000); // Max PKR
+  const [priceRange, setPriceRange] = useState<number>(7000); // Max PKR
   const [sortBy, setSortBy] = useState<'popular' | 'price-asc' | 'price-desc' | 'rating'>('popular');
   const [showFilters, setShowFilters] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -174,7 +174,7 @@ export default function ShopView({
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-none border text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                showFilters || selectedIntensity !== 'all' || priceRange < 5000
+                showFilters || selectedIntensity !== 'all' || priceRange < 7000
                   ? 'border-gold-400 text-gold-400 bg-gold-400/10'
                   : 'border-gold-400/20 text-gray-400 hover:text-white'
               }`}
@@ -182,7 +182,7 @@ export default function ShopView({
             >
               <SlidersHorizontal className="w-4 h-4" />
               <span>Filters</span>
-              {(selectedIntensity !== 'all' || priceRange < 5000) && (
+              {(selectedIntensity !== 'all' || priceRange < 7000) && (
                 <span className="w-2 h-2 rounded-none bg-gold-400 animate-ping" />
               )}
             </button>
@@ -204,7 +204,7 @@ export default function ShopView({
             </div>
 
             {/* Clear All shortcut */}
-            {(searchQuery || selectedCollection !== 'all' || selectedIntensity !== 'all' || priceRange < 5000) && (
+            {(searchQuery || selectedCollection !== 'all' || selectedIntensity !== 'all' || priceRange < 7000) && (
               <button
                 onClick={handleResetFilters}
                 className="text-[10px] text-gray-500 hover:text-rose-400 uppercase tracking-widest font-bold px-3 py-2"
@@ -270,8 +270,8 @@ export default function ShopView({
               </div>
               <input
                 type="range"
-                min="3000"
-                max="5000"
+                min="2000"
+                max="7000"
                 step="100"
                 value={priceRange}
                 onChange={(e) => { setPriceRange(Number(e.target.value)); setCurrentPage(1); }}
@@ -279,8 +279,8 @@ export default function ShopView({
                 id="shop-price-range-slider"
               />
               <div className="flex justify-between text-[9px] text-gray-650 font-mono">
-                <span>Rs. 3,000</span>
-                <span>Rs. 5,000</span>
+                <span>Rs. 2,000</span>
+                <span>Rs. 7,000</span>
               </div>
             </div>
 

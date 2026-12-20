@@ -115,7 +115,7 @@ function FilmCard({ film, index }: { film: RoyalFilm; index: number }) {
 
 export default function VideoShowcase() {
   return (
-    <section className="py-24 bg-black border-t border-gold-400/10 relative overflow-hidden" id="royal-films-section">
+    <section className="py-24 bg-black border-t border-gold-400/10 relative overflow-hidden scroll-mt-24" id="royal-films-section">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(212,175,55,0.05)_0,transparent_55%)] pointer-events-none" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <motion.div
