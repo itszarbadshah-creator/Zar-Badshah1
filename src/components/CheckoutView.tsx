@@ -4,6 +4,7 @@ import { CartItem, Product, PageId } from '../types';
 import { formatPKR } from '../data/products';
 import PerfumeImage from './PerfumeImage';
 import Logo from './Logo';
+import { API_BASE, openExternal } from '../api';
 
 interface CheckoutViewProps {
   cartItems: CartItem[];
@@ -114,7 +115,7 @@ Please verify my order. Thank you!`;
     // 2. Save the order in the backend; the server assigns the ZB-001 series number
     let finalOrderId = orderRef;
     try {
-      const res = await fetch('/api/order', {
+      const res = await fetch(`${API_BASE}/api/order`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -140,7 +141,7 @@ Please verify my order. Thank you!`;
 
     // 4. Open WhatsApp with the full order slip to Zarbadshah (03001211872)
     const slipUrl = `https://wa.me/923001211872?text=${encodeURIComponent(buildSlipMessage(orderDetails))}`;
-    window.open(slipUrl, '_blank');
+    openExternal(slipUrl);
 
     // 5. Go to the Thank You page
     setTimeout(() => {

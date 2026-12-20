@@ -11,3 +11,8 @@ coverage/
 zarbadshah-*-preview.zip
 zarbadshah-*-cloudflare.zip
 dist/
+
+# signing secrets
+*.keystore
+keystore.properties
+android/local.properties

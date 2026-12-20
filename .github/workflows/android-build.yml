@@ -1,0 +1,70 @@
+name: Build Android App (Zarbadshah)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'android/**'
+      - 'capacitor.config.ts'
+      - 'package.json'
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ZAR_KEYSTORE_B64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/zarbadshah-release.keystore"
+
+      - name: Build signed release AAB and APK
+        working-directory: android
+        env:
+          ZAR_KEYSTORE_PATH: ${{ runner.temp }}/zarbadshah-release.keystore
+          ZAR_KEYSTORE_PASSWORD: ${{ secrets.ZAR_KEYSTORE_PASSWORD }}
+          ZAR_KEY_ALIAS: zarbadshah
+          ZAR_KEY_PASSWORD: ${{ secrets.ZAR_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease assembleRelease --console=plain
+
+      - name: Upload Play Store AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: zarbadshah-playstore-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: zarbadshah-apk
+          path: android/app/build/outputs/apk/release/app-release.apk

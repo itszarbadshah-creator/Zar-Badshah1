@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Lock, RefreshCw, Search, MessageSquare, ChevronDown, ChevronUp, Package, Banknote, CalendarDays } from 'lucide-react';
 import { formatPKR } from '../data/products';
 import Logo from './Logo';
+import { API_BASE } from '../api';
 
 interface OrderRow {
   id: number;
@@ -43,7 +44,7 @@ export default function AdminOrdersView() {
     setLoading(true);
     setError('');
     try {
-      const res = await fetch('/api/orders?after=0', { headers: { 'x-admin-key': k } });
+      const res = await fetch(`${API_BASE}/api/orders?after=0`, { headers: { 'x-admin-key': k } });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error('unauthorized');
       const sorted = [...data.orders].sort((a: OrderRow, b: OrderRow) => b.id - a.id);
@@ -67,7 +68,7 @@ export default function AdminOrdersView() {
   const changeStatus = async (order: OrderRow, status: string) => {
     setOrders(prev => prev.map(o => (o.id === order.id ? { ...o, status } : o)));
     try {
-      await fetch('/api/order-status', {
+      await fetch(`${API_BASE}/api/order-status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
         body: JSON.stringify({ orderId: order.order_id, status })

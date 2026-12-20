@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Zarbadshah</string>
+    <string name="title_activity_main">Zarbadshah</string>
+    <string name="package_name">com.zarbadshah.app</string>
+    <string name="custom_url_scheme">com.zarbadshah.app</string>
+</resources>

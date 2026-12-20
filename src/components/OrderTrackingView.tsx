@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Truck, Check, Package, MapPin, Search, Calendar, ShieldAlert } from 'lucide-react';
 import { formatPKR } from '../data/products';
+import { API_BASE } from '../api';
 
 interface OrderTrackingViewProps {
   initialOrderRef: string;
@@ -22,7 +23,7 @@ export default function OrderTrackingView({
     setLoading(true);
     setSearchError('');
     try {
-      const res = await fetch(`/api/track?ref=${encodeURIComponent(ref)}&phone=${encodeURIComponent(phone)}`);
+      const res = await fetch(`${API_BASE}/api/track?ref=${encodeURIComponent(ref)}&phone=${encodeURIComponent(phone)}`);
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error('not found');
       setActiveOrder(data.order);

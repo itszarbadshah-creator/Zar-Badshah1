@@ -2,12 +2,21 @@
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const cors = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, x-admin-key'
+    };
+    const json = (obj, init = {}) => Response.json(obj, { ...init, headers: { ...(init.headers || {}), ...cors } });
+    if (request.method === 'OPTIONS' && url.pathname.startsWith('/api/')) {
+      return new Response(null, { status: 204, headers: cors });
+    }
 
     if (url.pathname === '/api/order' && request.method === 'POST') {
       try {
         const o = await request.json();
         if (!o.customerName || !o.phone || !Array.isArray(o.items) || o.items.length === 0) {
-          return Response.json({ ok: false, error: 'missing fields' }, { status: 400 });
+          return json({ ok: false, error: 'missing fields' }, { status: 400 });
         }
         await env.DB.prepare(
           `CREATE TABLE IF NOT EXISTS orders (
@@ -46,39 +55,39 @@ export default {
           Number(o.subtotal || 0), Number(o.discount || 0), Number(o.total || 0),
           String(o.paymentMethod || 'cod')
         ).run();
-        return Response.json({ ok: true, orderId });
+        return json({ ok: true, orderId });
       } catch (e) {
-        return Response.json({ ok: false, error: 'server error' }, { status: 500 });
+        return json({ ok: false, error: 'server error' }, { status: 500 });
       }
     }
 
     if (url.pathname === '/api/orders' && request.method === 'GET') {
       const key = request.headers.get('x-admin-key') || '';
       if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) {
-        return Response.json({ ok: false, error: 'unauthorized' }, { status: 401 });
+        return json({ ok: false, error: 'unauthorized' }, { status: 401 });
       }
       const after = Number(url.searchParams.get('after') || 0);
       const { results } = await env.DB.prepare(
         'SELECT * FROM orders WHERE id > ? ORDER BY id ASC LIMIT 500'
       ).bind(after).all();
-      return Response.json({ ok: true, orders: results });
+      return json({ ok: true, orders: results });
     }
 
     if (url.pathname === '/api/order-status' && request.method === 'PATCH') {
       const key = request.headers.get('x-admin-key') || '';
       if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) {
-        return Response.json({ ok: false, error: 'unauthorized' }, { status: 401 });
+        return json({ ok: false, error: 'unauthorized' }, { status: 401 });
       }
       try {
         const body = await request.json();
         const allowed = ['Order Received', 'Confirmed', 'Dispatched', 'Delivered', 'Cancelled'];
         if (!body.orderId || !allowed.includes(body.status)) {
-          return Response.json({ ok: false, error: 'invalid' }, { status: 400 });
+          return json({ ok: false, error: 'invalid' }, { status: 400 });
         }
         await env.DB.prepare('UPDATE orders SET status = ? WHERE order_id = ?').bind(body.status, String(body.orderId)).run();
-        return Response.json({ ok: true });
+        return json({ ok: true });
       } catch (e) {
-        return Response.json({ ok: false, error: 'server error' }, { status: 500 });
+        return json({ ok: false, error: 'server error' }, { status: 500 });
       }
     }
 
@@ -88,14 +97,14 @@ export default {
         const ref = (url.searchParams.get('ref') || '').toUpperCase().trim();
         const phone = (url.searchParams.get('phone') || '').replace(/\D/g, '');
         if (!ref || phone.length < 10) {
-          return Response.json({ ok: false, error: 'not found' }, { status: 404 });
+          return json({ ok: false, error: 'not found' }, { status: 404 });
         }
         const row = await env.DB.prepare('SELECT * FROM orders WHERE order_id = ?').bind(ref).first();
         const rowPhone = row ? String(row.phone || '').replace(/\D/g, '') : '';
         if (!row || rowPhone.slice(-10) !== phone.slice(-10)) {
-          return Response.json({ ok: false, error: 'not found' }, { status: 404 });
+          return json({ ok: false, error: 'not found' }, { status: 404 });
         }
-        return Response.json({
+        return json({
           ok: true,
           order: {
             orderId: row.order_id,
@@ -111,7 +120,7 @@ export default {
           }
         });
       } catch (e) {
-        return Response.json({ ok: false, error: 'server error' }, { status: 500 });
+        return json({ ok: false, error: 'server error' }, { status: 500 });
       }
     }
 
