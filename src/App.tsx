@@ -7,6 +7,7 @@ import { products } from './data/products';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
+import InstallApp from './components/InstallApp';
 import HomeView from './components/HomeView';
 import ShopView from './components/ShopView';
 import ProductDetailView from './components/ProductDetailView';
@@ -472,6 +473,7 @@ export default function App() {
       </main>
 
       {/* Persistent floating WhatsApp chat trigger */}
+      <InstallApp />
       <WhatsAppButton />
 
       {/* Scent Footer information panel */}
