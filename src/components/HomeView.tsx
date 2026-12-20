@@ -39,8 +39,8 @@ export default function HomeView({
       title: 'The Royal Trio',
       tagline: 'Majnu · Laila · Dream',
       image: '/images/royal-trio-poster.jpg',
-      description: 'Three scents. Three stories. One royal identity. Majnu, Laila and Dream — the signature collection of Zarbadshah, crafted with ultra-concentration oils for a presence that lasts all day.',
-      targetProductId: 'majnu',
+      description: 'Three scents. Three stories. One royal identity. Get Majnu, Laila and Dream together in the Royal Trio Combo for Rs. 5,999 — you save Rs. 898.',
+      targetProductId: 'royal-trio-combo',
       themeColor: '#D4AF37',
       badge: '⚜ THE ROYAL TRIO ⚜',
       notes: ['Leather', 'Rose', 'Vanilla', 'Amber']

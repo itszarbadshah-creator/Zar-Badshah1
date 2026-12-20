@@ -190,6 +190,29 @@ export const products: Product[] = [
     longevity: '8-12 Hours'
   },
   {
+    id: 'royal-trio-combo',
+    name: 'Royal Trio Combo',
+    collection: 'unisex',
+    price: 5999,
+    originalPrice: 6897,
+    image: '/images/royal-trio-poster.jpg',
+    shortDescription: 'Majnu, Laila and Dream together — all three royal scents in one gift-ready set (50ml each). Save Rs. 898.',
+    description: 'The complete Zarbadshah royal collection in one set: Majnu (50ml) for bold devotion, Laila (50ml) for romantic elegance, and Dream (50ml) for clean, celestial freshness. Bought separately the three perfumes cost Rs. 6,897 — the Royal Trio Combo brings them home together for Rs. 5,999. Perfect for gifting, or for keeping a royal scent ready for every mood and occasion.',
+    notes: {
+      top: ['Majnu — Saffron & Oud', 'Laila — Rose & Peony', 'Dream — Bergamot & Sea Salt'],
+      heart: ['Majnu — Dark Rose', 'Laila — White Musk', 'Dream — Lavender'],
+      base: ['Majnu — Amber & Leather', 'Laila — Soft Musk', 'Dream — Cedarwood']
+    },
+    sizes: ['3 x 50ml'],
+    rating: 4.9,
+    reviewsCount: 0,
+    reviews: [],
+    isFeatured: true,
+    isBestSeller: true,
+    intensity: 'Intense',
+    longevity: '12+ Hours'
+  },
+  {
     id: 'izhaar',
     name: 'Izhaar',
     isHidden: true,
