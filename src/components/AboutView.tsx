@@ -52,7 +52,7 @@ export default function AboutView({ onNavigate }: AboutViewProps) {
         </div>
 
         {/* Right: Immersive Text block styled like a Luxury Plaquet */}
-        <div className="p-8 sm:p-10 bg-[#0A0A0A] border border-gold-400/20 rounded-none relative shadow-2xl space-y-6">
+        <div className="p-8 sm:p-10 bg-plum-900 border border-gold-400/20 rounded-none relative shadow-2xl space-y-6">
           <div className="absolute top-0 right-10 -translate-y-1/2 w-10 h-10 rounded-none bg-gold-400 text-black flex items-center justify-center font-display font-bold text-xl">
             ⚜
           </div>
@@ -95,7 +95,7 @@ export default function AboutView({ onNavigate }: AboutViewProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Step 1 */}
-          <div className="p-6 bg-[#0A0A0A] border border-gold-400/10 hover:border-gold-400/30 rounded-none text-center space-y-3 transition-colors duration-300">
+          <div className="p-6 bg-plum-900 border border-gold-400/10 hover:border-gold-400/30 rounded-none text-center space-y-3 transition-colors duration-300">
             <span className="text-gold-400 font-display font-bold text-2xl">01</span>
             <h3 className="text-white font-display text-sm font-semibold uppercase tracking-wider">Oil Sourcing</h3>
             <p className="text-gray-400 text-xs leading-relaxed font-sans">
@@ -104,7 +104,7 @@ export default function AboutView({ onNavigate }: AboutViewProps) {
           </div>
           
           {/* Step 2 */}
-          <div className="p-6 bg-[#0A0A0A] border border-gold-400/10 hover:border-gold-400/30 rounded-none text-center space-y-3 transition-colors duration-300">
+          <div className="p-6 bg-plum-900 border border-gold-400/10 hover:border-gold-400/30 rounded-none text-center space-y-3 transition-colors duration-300">
             <span className="text-gold-400 font-display font-bold text-2xl">02</span>
             <h3 className="text-white font-display text-sm font-semibold uppercase tracking-wider">Sartorial Blending</h3>
             <p className="text-gray-400 text-xs leading-relaxed font-sans">
@@ -113,7 +113,7 @@ export default function AboutView({ onNavigate }: AboutViewProps) {
           </div>
 
           {/* Step 3 */}
-          <div className="p-6 bg-[#0A0A0A] border border-gold-400/10 hover:border-gold-400/30 rounded-none text-center space-y-3 transition-colors duration-300">
+          <div className="p-6 bg-plum-900 border border-gold-400/10 hover:border-gold-400/30 rounded-none text-center space-y-3 transition-colors duration-300">
             <span className="text-gold-400 font-display font-bold text-2xl">03</span>
             <h3 className="text-white font-display text-sm font-semibold uppercase tracking-wider">Magnetic Sealing</h3>
             <p className="text-gray-400 text-xs leading-relaxed font-sans">

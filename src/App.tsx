@@ -13,11 +13,15 @@ import ProductDetailView from './components/ProductDetailView';
 import AboutView from './components/AboutView';
 import ContactView from './components/ContactView';
 import FaqView from './components/FaqView';
+import PoliciesView from './components/PoliciesView';
 import CartView from './components/CartView';
 import CheckoutView from './components/CheckoutView';
 import OrderTrackingView from './components/OrderTrackingView';
 
 export default function App() {
+  // Only live products are shown in the storefront; hidden ones are "coming soon"
+  const visibleProducts = products.filter(p => !p.isHidden);
+
   // Navigation State
   const [activePage, setActivePage] = useState<PageId>('home');
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
@@ -80,8 +84,76 @@ export default function App() {
     localStorage.setItem('zarbadshah_wishlist', JSON.stringify(updatedWish));
   };
 
+  // Hash routing: every page and product gets a shareable link (e.g. #/product/majnu)
+  const pageToHash = (page: PageId): string => {
+    switch (page) {
+      case 'home': return '#/';
+      case 'shop': return '#/shop';
+      case 'men': return '#/shop/men';
+      case 'women': return '#/shop/women';
+      case 'unisex': return '#/shop/unisex';
+      case 'about': return '#/about';
+      case 'contact': return '#/contact';
+      case 'faqs': return '#/faqs';
+      case 'policies': return '#/policies';
+      case 'wishlist': return '#/wishlist';
+      case 'cart': return '#/cart';
+      case 'checkout': return '#/checkout';
+      case 'order-tracking': return '#/track-order';
+      default: return '#/';
+    }
+  };
+
+  const applyHashRoute = () => {
+    const hash = window.location.hash.replace(/^#\/?/, '');
+    const [segment, param] = hash.split('/');
+    if (segment === 'product' && param) {
+      const match = visibleProducts.find(p => p.id === param);
+      if (match) {
+        setSelectedProductId(match.id);
+        setActivePage('product-detail');
+        return;
+      }
+    }
+    if (segment === 'shop') {
+      if (param === 'men' || param === 'women' || param === 'unisex') {
+        setSelectedCollection(param);
+      } else {
+        setSelectedCollection(null);
+      }
+      setSelectedProductId(null);
+      setActivePage('shop');
+      return;
+    }
+    const pageMap: Record<string, PageId> = {
+      '': 'home',
+      about: 'about',
+      contact: 'contact',
+      faqs: 'faqs',
+      policies: 'policies',
+      wishlist: 'wishlist',
+      cart: 'cart',
+      checkout: 'checkout',
+      'track-order': 'order-tracking'
+    };
+    setSelectedProductId(null);
+    setSelectedCollection(null);
+    setActivePage(pageMap[segment] || 'home');
+  };
+
+  useEffect(() => {
+    applyHashRoute();
+    window.addEventListener('hashchange', applyHashRoute);
+    return () => window.removeEventListener('hashchange', applyHashRoute);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Navigating routing helper
   const handleNavigate = (page: PageId) => {
+    const targetHash = pageToHash(page);
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
     // Reset secondary filters unless clicking collection links
     if (page === 'men' || page === 'women' || page === 'unisex') {
       setSelectedCollection(page);
@@ -98,9 +170,11 @@ export default function App() {
   // Handling click on a specific product
   const handleSelectProduct = (productId: string) => {
     if (productId) {
+      window.location.hash = `#/product/${productId}`;
       setSelectedProductId(productId);
       setActivePage('product-detail');
     } else {
+      window.location.hash = '#/shop';
       setSelectedProductId(null);
       setActivePage('shop');
     }
@@ -253,7 +327,7 @@ export default function App() {
       case 'home':
         return (
           <HomeView
-            products={products}
+            products={visibleProducts}
             wishlistIds={wishlistIds}
             onToggleWishlist={handleToggleWishlist}
             onAddToCart={(prod, sz, ev) => handleAddToCart(prod, sz, 1, ev)}
@@ -265,7 +339,7 @@ export default function App() {
       case 'shop':
         return (
           <ShopView
-            products={products}
+            products={visibleProducts}
             wishlistIds={wishlistIds}
             onToggleWishlist={handleToggleWishlist}
             onAddToCart={(prod, sz, ev) => handleAddToCart(prod, sz, 1, ev)}
@@ -277,11 +351,11 @@ export default function App() {
           />
         );
       case 'product-detail':
-        const matchedProduct = products.find(p => p.id === selectedProductId) || products[0];
+        const matchedProduct = visibleProducts.find(p => p.id === selectedProductId) || visibleProducts[0];
         return (
           <ProductDetailView
             product={matchedProduct}
-            allProducts={products}
+            allProducts={visibleProducts}
             wishlistIds={wishlistIds}
             recentlyViewed={recentlyViewed}
             onToggleWishlist={handleToggleWishlist}
@@ -297,6 +371,8 @@ export default function App() {
         return <ContactView />;
       case 'faqs':
         return <FaqView />;
+      case 'policies':
+        return <PoliciesView onNavigate={handleNavigate} />;
       case 'wishlist':
       case 'cart':
         return (
@@ -333,7 +409,7 @@ export default function App() {
       default:
         return (
           <HomeView
-            products={products}
+            products={visibleProducts}
             wishlistIds={wishlistIds}
             onToggleWishlist={handleToggleWishlist}
             onAddToCart={(prod, sz, ev) => handleAddToCart(prod, sz, 1, ev)}

@@ -111,7 +111,7 @@ export default function CartView({
                 return (
                   <div 
                     key={`${item.product.id}-${item.selectedSize}`}
-                    className="p-4 sm:p-5 bg-[#0A0A0A] border border-gold-400/20 hover:border-gold-400/40 rounded-none flex flex-col sm:flex-row items-center justify-between gap-4 transition-all"
+                    className="p-4 sm:p-5 bg-plum-900 border border-gold-400/20 hover:border-gold-400/40 rounded-none flex flex-col sm:flex-row items-center justify-between gap-4 transition-all"
                     id={`cart-item-row-${item.product.id}-${item.selectedSize}`}
                   >
                     
@@ -184,7 +184,7 @@ export default function CartView({
             </div>
 
             {/* Right side: Receipt Summary & Checkout triggers (lg:col-span-4) */}
-            <div className="lg:col-span-4 p-6 bg-[#0A0A0A] border border-gold-400/20 rounded-none space-y-6">
+            <div className="lg:col-span-4 p-6 bg-plum-900 border border-gold-400/20 rounded-none space-y-6">
               
               <h3 className="text-white font-display text-sm font-bold uppercase tracking-wider border-b border-gold-400/10 pb-3">Order Summary</h3>
               
@@ -266,7 +266,7 @@ export default function CartView({
           </div>
         ) : (
           /* Empty Cart State */
-          <div className="text-center py-16 bg-[#0A0A0A] border border-dashed border-gold-400/20 rounded-none p-8 space-y-4" id="cart-empty-state">
+          <div className="text-center py-16 bg-plum-900 border border-dashed border-gold-400/20 rounded-none p-8 space-y-4" id="cart-empty-state">
             <ShoppingBag className="w-12 h-12 text-gold-400 mx-auto opacity-35 animate-bounce" />
             <h3 className="text-white font-display text-lg tracking-wide">Your Shopping Bag is Empty</h3>
             <p className="text-gray-400 text-xs max-w-sm mx-auto font-sans leading-relaxed">
@@ -296,7 +296,7 @@ export default function CartView({
             {wishlistItems.map((item) => (
               <div 
                 key={item.product.id}
-                className="group relative bg-[#0A0A0A] border border-gold-400/20 rounded-none overflow-hidden hover:border-gold-400/40 transition-all flex flex-col h-full animate-in fade-in duration-300"
+                className="group relative bg-plum-900 border border-gold-400/20 rounded-none overflow-hidden hover:border-gold-400/40 transition-all flex flex-col h-full animate-in fade-in duration-300"
                 id={`wishlist-card-${item.product.id}`}
               >
                 {/* Delete button from Wishlist */}
@@ -349,7 +349,7 @@ export default function CartView({
           </div>
         ) : (
           /* Empty Wishlist State */
-          <div className="text-center py-12 bg-[#0A0A0A] border border-dashed border-gold-400/20 rounded-none p-6 text-gray-500" id="wishlist-empty-state">
+          <div className="text-center py-12 bg-plum-900 border border-dashed border-gold-400/20 rounded-none p-6 text-gray-500" id="wishlist-empty-state">
             <Heart className="w-10 h-10 text-gold-400 mx-auto opacity-20 mb-3" />
             <p className="text-xs font-sans">You haven't earmarked any majestic scents for your wishlist yet.</p>
           </div>

@@ -31,7 +31,7 @@ export default function CheckoutView({
   const [billingCity, setBillingCity] = useState('');
   
   // Payment methods selection
-  const [paymentMethod, setPaymentMethod] = useState<'cod' | 'easypaisa' | 'jazzcash' | 'bank_transfer'>('cod');
+  const [paymentMethod, setPaymentMethod] = useState<'cod' | 'easypaisa'>('cod');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdOrder, setCreatedOrder] = useState<any | null>(null);
 
@@ -45,85 +45,116 @@ export default function CheckoutView({
 
   const finalTotal = subtotal - discountAmount;
 
-  // Handle Order Placement
-  const handlePlaceOrder = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!billingName || !billingPhone || !billingAddress || !billingCity) return;
-    
-    setIsSubmitting(true);
+  const [phoneError, setPhoneError] = useState('');
 
-    setTimeout(() => {
-      // 1. Generate unique royal order reference
-      const orderRef = 'ZP-' + Math.floor(10000 + Math.random() * 90000);
-      
-      const orderDetails = {
-        orderId: orderRef,
-        items: cartItems.map(item => ({
-          name: item.product.name,
-          size: item.selectedSize,
-          quantity: item.quantity,
-          price: Math.round(item.product.price * (item.selectedSize === '100ml' ? 1.6 : 1.0))
-        })),
-        customerName: billingName,
-        phone: billingPhone,
-        address: `${billingAddress}, ${billingCity}`,
-        email: billingEmail,
-        paymentMethod: paymentMethod,
-        subtotal: subtotal,
-        discount: discountAmount,
-        total: finalTotal,
-        date: new Date().toLocaleDateString('en-PK', { year: 'numeric', month: 'long', day: 'numeric' }),
-        status: 'Order Received'
-      };
-
-      setCreatedOrder(orderDetails);
-      setIsSubmitting(false);
-      
-      // Save order detail in order tracking parent state
-      onSetOrderTrackingReference(orderRef, orderDetails);
-
-    }, 1500);
-  };
-
-  // Compose text-formatted order receipt for WhatsApp integration
-  const handleWhatsAppRedirect = () => {
-    if (!createdOrder) return;
-
-    const phoneNumber = '+923001211872';
-    
-    // Formatting Receipt String
+  // Build the WhatsApp order slip text
+  const buildSlipMessage = (order: any) => {
     let itemsText = '';
-    createdOrder.items.forEach((item: any, i: number) => {
-      itemsText += `${i + 1}. ${item.name} (${item.size}) x${item.quantity} - Rs. ${item.price.toLocaleString()}\n`;
+    order.items.forEach((item: any, i: number) => {
+      itemsText += `${i + 1}. ${item.name} (${item.size}) x${item.quantity} - Rs. ${(item.price * item.quantity).toLocaleString()}\n`;
     });
-
-    const paymentLabel = 
-      createdOrder.paymentMethod === 'cod' ? 'Cash on Delivery' : 
-      createdOrder.paymentMethod === 'easypaisa' ? 'EasyPaisa Mobile' : 
-      createdOrder.paymentMethod === 'jazzcash' ? 'JazzCash Mobile' : 'Bank Transfer';
-
-    const message = 
-`⚜ *ZARBADSHAH PERFUMES ORDER* ⚜
-Reference: *${createdOrder.orderId}*
-Date: ${createdOrder.date}
+    const paymentLabel =
+      order.paymentMethod === 'easypaisa' ? 'EasyPaisa Mobile' : 'Cash on Delivery';
+    return `⚜ *ZARBADSHAH PERFUMES ORDER* ⚜
+Reference: *${order.orderId}*
+Date: ${order.date}
 
 *CUSTOMER DETAILS:*
-Name: ${createdOrder.customerName}
-Phone: ${createdOrder.phone}
-Address: ${createdOrder.address}
+Name: ${order.customerName}
+Phone: ${order.phone}
+Address: ${order.address}
 
 *FRAGRANCES ORDERED:*
 ${itemsText}
-Subtotal: Rs. ${createdOrder.subtotal.toLocaleString()}
-Discount: Rs. ${createdOrder.discount.toLocaleString()}
-*Grand Total:* *Rs. ${createdOrder.total.toLocaleString()}*
+Subtotal: Rs. ${order.subtotal.toLocaleString()}
+Discount: Rs. ${order.discount.toLocaleString()}
+*Grand Total:* *Rs. ${order.total.toLocaleString()}*
 
 *Payment Method:* ${paymentLabel}
 
 Please verify my order. Thank you!`;
+  };
 
-    const encodedMessage = encodeURIComponent(message);
-    const url = `https://wa.me/${phoneNumber.replace(/[\s+]/g, '')}?text=${encodedMessage}`;
+  // Handle Order Placement: save order to backend (Netlify Forms) + open WhatsApp slip
+  const handlePlaceOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!billingName || !billingPhone || !billingAddress || !billingCity) return;
+
+    // Pakistani mobile validation (03XXXXXXXXX)
+    const cleanPhone = billingPhone.replace(/[\s-]/g, '');
+    if (!/^03\d{9}$/.test(cleanPhone)) {
+      setPhoneError('Please enter a valid mobile number, e.g. 03001234567');
+      return;
+    }
+    setPhoneError('');
+    setIsSubmitting(true);
+
+    // 1. Generate unique royal order reference
+    const orderRef = 'ZP-' + Math.floor(10000 + Math.random() * 90000);
+
+    const orderDetails = {
+      orderId: orderRef,
+      items: cartItems.map(item => ({
+        name: item.product.name,
+        size: item.selectedSize,
+        quantity: item.quantity,
+        price: Math.round(item.product.price * (item.selectedSize === '100ml' ? 1.6 : 1.0))
+      })),
+      customerName: billingName,
+      phone: cleanPhone,
+      address: `${billingAddress}, ${billingCity}`,
+      email: billingEmail,
+      paymentMethod: paymentMethod,
+      subtotal: subtotal,
+      discount: discountAmount,
+      total: finalTotal,
+      date: new Date().toLocaleDateString('en-PK', { year: 'numeric', month: 'long', day: 'numeric' }),
+      status: 'Order Received'
+    };
+
+    // 2. Save the order in the backend (Netlify Forms -> Netlify dashboard)
+    const formBody = new URLSearchParams({
+      'form-name': 'zarbadshah-orders',
+      'order-id': orderDetails.orderId,
+      'customer-name': orderDetails.customerName,
+      'phone': orderDetails.phone,
+      'email': orderDetails.email || '',
+      'address': billingAddress,
+      'city': billingCity,
+      'items': orderDetails.items.map((i: any) => `${i.name} (${i.size}) x${i.quantity} - Rs. ${(i.price * i.quantity).toLocaleString()}`).join(' | '),
+      'subtotal': String(orderDetails.subtotal),
+      'discount': String(orderDetails.discount),
+      'total': String(orderDetails.total),
+      'payment-method': orderDetails.paymentMethod,
+      'date': orderDetails.date
+    }).toString();
+    // Backend record: Netlify Forms endpoint (works from any hosting)
+    fetch('https://zesty-longma-863d42.netlify.app/', {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: formBody
+    }).catch(() => { /* order still goes through WhatsApp */ });
+
+    // 3. Keep a copy on this device for order tracking
+    try { localStorage.setItem('zarbadshah-last-order', JSON.stringify(orderDetails)); } catch { /* ignore */ }
+
+    // 4. Open WhatsApp with the full order slip to Zarbadshah (03001211872)
+    const slipUrl = `https://wa.me/923001211872?text=${encodeURIComponent(buildSlipMessage(orderDetails))}`;
+    window.open(slipUrl, '_blank');
+
+    // 5. Show the success screen
+    setTimeout(() => {
+      setCreatedOrder(orderDetails);
+      setIsSubmitting(false);
+      onSetOrderTrackingReference(orderRef, orderDetails);
+    }, 600);
+  };
+
+  // Re-open the WhatsApp order slip (backup button on success screen)
+  const handleWhatsAppRedirect = () => {
+    if (!createdOrder) return;
+    const url = `https://wa.me/923001211872?text=${encodeURIComponent(buildSlipMessage(createdOrder))}`;
     window.open(url, '_blank');
   };
 
@@ -151,7 +182,7 @@ Please verify my order. Thank you!`;
             <div className="lg:col-span-7 space-y-8 font-sans">
               
               {/* Billing Info Group */}
-              <div className="p-6 sm:p-8 bg-[#0A0A0A] border border-gold-400/20 rounded-none space-y-6">
+              <div className="p-6 sm:p-8 bg-plum-900 border border-gold-400/20 rounded-none space-y-6">
                 <h3 className="text-white font-display text-base font-bold tracking-wider flex items-center gap-2 border-b border-gold-400/10 pb-3">
                   <Truck className="w-5 h-5 text-gold-400" />
                   <span>1. Shipping & Billing Details</span>
@@ -183,7 +214,11 @@ Please verify my order. Thank you!`;
                         className="w-full bg-black text-xs text-white placeholder-gray-600 px-3.5 py-3 rounded-none border border-gold-400/20 focus:border-gold-400/50 outline-none"
                         required
                       />
-                      <span className="text-[9px] text-gray-500 block">Crucial for delivery coordination and verification.</span>
+                      {phoneError ? (
+                        <span className="text-[9px] text-rose-400 block">{phoneError}</span>
+                      ) : (
+                        <span className="text-[9px] text-gray-500 block">Crucial for delivery coordination and verification.</span>
+                      )}
                     </div>
 
                     {/* Email address */}
@@ -231,7 +266,7 @@ Please verify my order. Thank you!`;
               </div>
 
               {/* Payment Methods Group */}
-              <div className="p-6 sm:p-8 bg-[#0A0A0A] border border-gold-400/20 rounded-none space-y-6">
+              <div className="p-6 sm:p-8 bg-plum-900 border border-gold-400/20 rounded-none space-y-6">
                 <h3 className="text-white font-display text-base font-bold tracking-wider flex items-center gap-2 border-b border-gold-400/10 pb-3">
                   <CreditCard className="w-5 h-5 text-gold-400" />
                   <span>2. Select Payment Method</span>
@@ -274,56 +309,13 @@ Please verify my order. Thank you!`;
                     </p>
                   </label>
 
-                  {/* JazzCash */}
-                  <label 
-                    onClick={() => setPaymentMethod('jazzcash')}
-                    className={`p-4 border rounded-none cursor-pointer flex flex-col justify-between h-28 transition-all ${
-                      paymentMethod === 'jazzcash'
-                        ? 'border-gold-400 bg-gold-400/10 text-gold-300'
-                        : 'border-gold-400/20 bg-black hover:border-gold-400/50 text-gray-400'
-                    }`}
-                  >
-                    <div className="flex justify-between items-center">
-                      <span className="text-xs font-bold uppercase tracking-wider text-rose-500">JazzCash Mobile</span>
-                      <input type="radio" checked={paymentMethod === 'jazzcash'} onChange={() => {}} className="accent-gold-450" />
-                    </div>
-                    <p className="text-[10px] text-gray-500 leading-relaxed font-sans">
-                      Transfer directly to our corporate JazzCash mobile account. Safe and instant digital payment.
-                    </p>
-                  </label>
-
-                  {/* Bank Transfer */}
-                  <label 
-                    onClick={() => setPaymentMethod('bank_transfer')}
-                    className={`p-4 border rounded-none cursor-pointer flex flex-col justify-between h-28 transition-all ${
-                      paymentMethod === 'bank_transfer'
-                        ? 'border-gold-400 bg-gold-400/10 text-gold-300'
-                        : 'border-gold-400/20 bg-black hover:border-gold-400/50 text-gray-400'
-                    }`}
-                  >
-                    <div className="flex justify-between items-center">
-                      <span className="text-xs font-bold uppercase tracking-wider text-blue-400 font-sans">Bank Transfer</span>
-                      <input type="radio" checked={paymentMethod === 'bank_transfer'} onChange={() => {}} className="accent-gold-450" />
-                    </div>
-                    <p className="text-[10px] text-gray-500 leading-relaxed font-sans">
-                      Transfer through online banking (HBL/Alfalah) directly to our bank ledger account. Swift and secure.
-                    </p>
-                  </label>
                 </div>
 
-                {/* Simulated Bank/Mobile details if selected */}
-                {paymentMethod !== 'cod' && (
+                {/* EasyPaisa account details if selected */}
+                {paymentMethod === 'easypaisa' && (
                   <div className="p-4 bg-black border border-gold-400/20 rounded-none text-xs text-gray-400 leading-relaxed space-y-2 animate-in slide-in-from-top-2">
-                    <span className="text-gold-400 text-[10px] font-bold uppercase tracking-wider block">⚜ CORPORATE ACCOUNT DETAILS FOR TRANSFERS:</span>
-                    {paymentMethod === 'easypaisa' && (
-                      <p>Title: <strong>Zarbadshah Perfumes</strong><br />EasyPaisa Mobile Account Number: <strong>0344-1211053</strong></p>
-                    )}
-                    {paymentMethod === 'jazzcash' && (
-                      <p>Title: <strong>Zarbadshah Perfumes</strong><br />JazzCash Account Number: <strong>0300-1211872</strong></p>
-                    )}
-                    {paymentMethod === 'bank_transfer' && (
-                      <p>Bank: <strong>Habib Bank Limited (HBL)</strong><br />Account Title: <strong>Zarbadshah Perfumes Corporate</strong><br />Account Number: <strong>1234-56789012-03</strong><br />IBAN: <strong>PK21 HABB 1234 5678 9012 03</strong></p>
-                    )}
+                    <span className="text-gold-400 text-[10px] font-bold uppercase tracking-wider block">⚜ EASYPAISA ACCOUNT DETAILS:</span>
+                    <p>Title: <strong>Zarbadshah Perfumes</strong><br />EasyPaisa Mobile Account Number: <strong>0344-1211053</strong></p>
                     <span className="text-[9px] text-gray-600 block mt-1">Please take a screenshot of your transfer receipt and send it to our WhatsApp after order placement for instant verification!</span>
                   </div>
                 )}
@@ -333,7 +325,7 @@ Please verify my order. Thank you!`;
             </div>
 
             {/* Right side: Itemized receipt review & submit trigger (lg:col-span-5) */}
-            <div className="lg:col-span-5 p-6 bg-[#0A0A0A] border border-gold-400/20 rounded-none space-y-6 font-sans">
+            <div className="lg:col-span-5 p-6 bg-plum-900 border border-gold-400/20 rounded-none space-y-6 font-sans">
               
               <h3 className="text-white font-display text-sm font-bold uppercase tracking-wider border-b border-gold-400/10 pb-3">Review Order</h3>
               
@@ -407,6 +399,7 @@ Please verify my order. Thank you!`;
 
               <p className="text-[10px] text-gray-500 text-center leading-relaxed font-sans">
                 By placing your order, you agree to our 7-day hassle-free exchange policy. No credit card required.
+                Your order slip will open in WhatsApp — just press Send so we can confirm your order instantly.
               </p>
 
             </div>
@@ -416,7 +409,7 @@ Please verify my order. Thank you!`;
         </div>
       ) : (
         /* SUCCESS ORDER SCREEN */
-        <div className="max-w-xl mx-auto p-8 sm:p-10 bg-[#0A0A0A] border border-gold-400/20 rounded-none shadow-2xl text-center space-y-6 font-sans relative" id="checkout-success-container">
+        <div className="max-w-xl mx-auto p-8 sm:p-10 bg-plum-900 border border-gold-400/20 rounded-none shadow-2xl text-center space-y-6 font-sans relative" id="checkout-success-container">
           
           <div className="relative inline-block mb-4 animate-bounce">
             <div className="w-20 h-20 bg-gold-400/10 border border-gold-400/30 rounded-none flex items-center justify-center mx-auto relative">
@@ -446,6 +439,19 @@ Please verify my order. Thank you!`;
               <span className="text-gray-500 font-medium">Grand Total:</span>
               <strong className="text-gold-300 font-mono text-sm">{formatPKR(createdOrder.total)}</strong>
             </p>
+            <div className="border-b border-gold-400/10 pb-2 space-y-1">
+              <span className="text-gray-500 font-medium block">Items:</span>
+              {createdOrder.items.map((item: any, i: number) => (
+                <p key={i} className="flex justify-between">
+                  <span className="text-white">{item.name} ({item.size}) x{item.quantity}</span>
+                  <span className="text-gold-300 font-mono">{formatPKR(item.price * item.quantity)}</span>
+                </p>
+              ))}
+            </div>
+            <p className="flex justify-between border-b border-gold-400/10 pb-2">
+              <span className="text-gray-500 font-medium">Payment Method:</span>
+              <span className="text-white font-medium">{createdOrder.paymentMethod === 'easypaisa' ? 'EasyPaisa' : 'Cash on Delivery'}</span>
+            </p>
             <p className="flex justify-between">
               <span className="text-gray-500 font-medium">Estimated Arrival:</span>
               <span className="text-white font-medium">In 2 - 4 Working Days</span>
@@ -456,10 +462,10 @@ Please verify my order. Thank you!`;
           <div className="p-4 bg-emerald-950/20 border border-emerald-500/20 rounded-none text-xs text-emerald-400 leading-relaxed space-y-2 text-left">
             <span className="font-semibold block text-[11px] uppercase tracking-wider text-white flex items-center gap-1.5">
               <MessageSquare className="w-4 h-4 text-emerald-400 animate-pulse" />
-              <span>FINALIZATION WITH WHATSAPP (RECOMMENDED)</span>
+              <span>YOUR ORDER SLIP IS READY ON WHATSAPP</span>
             </span>
             <p className="text-[11px] text-gray-300">
-              In Pakistan, we highly recommend clicking the WhatsApp button below to instantly transmit your order receipt to our hotline <strong>(+92 300 1211872)</strong>. This guarantees priority verification and immediate next-day dispatch!
+              Your complete order slip has opened in WhatsApp for our hotline <strong>(0300 1211872)</strong> — please press <strong>Send</strong> there so we can verify and dispatch your order on priority. If WhatsApp did not open, tap the button below.
             </p>
           </div>
 
@@ -473,7 +479,7 @@ Please verify my order. Thank you!`;
               id="checkout-whatsapp-redirect-btn"
             >
               <MessageSquare className="w-4 h-4" />
-              <span>Submit on WhatsApp</span>
+              <span>Send Slip on WhatsApp</span>
             </button>
 
             {/* In-app Tracking panel */}

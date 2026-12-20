@@ -142,7 +142,7 @@ export default function ShopView({
       </div>
 
       {/* Filter and Search Bar Row */}
-      <div className="bg-[#0A0A0A] border border-gold-400/20 rounded-none p-4 sm:p-6 mb-10 flex flex-col gap-4">
+      <div className="bg-plum-900 border border-gold-400/20 rounded-none p-4 sm:p-6 mb-10 flex flex-col gap-4">
         
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           
@@ -318,7 +318,7 @@ export default function ShopView({
                     className={`w-10 h-10 rounded-none text-xs font-bold transition-all cursor-pointer ${
                       currentPage === pageNum
                         ? 'bg-gold-400 text-black shadow-md'
-                        : 'bg-[#0A0A0A] border border-gold-400/20 text-gray-400 hover:text-white hover:border-gold-400/50'
+                        : 'bg-plum-900 border border-gold-400/20 text-gray-400 hover:text-white hover:border-gold-400/50'
                     }`}
                   >
                     {pageNum}
@@ -330,7 +330,7 @@ export default function ShopView({
         </div>
       ) : (
         /* Empty Filter State */
-        <div className="text-center py-24 bg-[#0A0A0A] border border-dashed border-gold-400/20 rounded-none p-8 space-y-4" id="shop-empty-state">
+        <div className="text-center py-24 bg-plum-900 border border-dashed border-gold-400/20 rounded-none p-8 space-y-4" id="shop-empty-state">
           <Sparkles className="w-12 h-12 text-gold-400 mx-auto opacity-45 animate-pulse" />
           <h3 className="text-white font-display text-lg tracking-wide">No Fragrances Found</h3>
           <p className="text-gray-400 text-xs max-w-sm mx-auto">

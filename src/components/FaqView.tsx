@@ -18,7 +18,7 @@ export default function FaqView() {
     {
       id: 'payment-methods',
       question: 'Which payment methods do you support?',
-      answer: 'We support Cash on Delivery (COD) as our primary payment method for absolute peace of mind. We also support digital transfers through EasyPaisa, JazzCash, and direct Bank Transfers. Instructions for digital transfers are provided during the checkout flow.'
+      answer: 'We support Cash on Delivery (COD) as our primary payment method for absolute peace of mind. We also support digital transfer through EasyPaisa (0344-1211053). Instructions are provided during the checkout flow.'
     },
     {
       id: 'order-tracking',
@@ -69,7 +69,7 @@ export default function FaqView() {
           return (
             <div 
               key={faq.id}
-              className="bg-[#0A0A0A] border border-gold-400/20 hover:border-gold-400/40 rounded-none overflow-hidden transition-all duration-300 shadow-2xl"
+              className="bg-plum-900 border border-gold-400/20 hover:border-gold-400/40 rounded-none overflow-hidden transition-all duration-300 shadow-2xl"
               id={`faq-item-${faq.id}`}
             >
               {/* Question Header */}
@@ -100,7 +100,7 @@ export default function FaqView() {
       </div>
 
       {/* Quick WhatsApp Redirect Banner */}
-      <div className="mt-16 p-8 bg-[#0A0A0A] border border-gold-400/25 rounded-none text-center space-y-4 relative overflow-hidden">
+      <div className="mt-16 p-8 bg-plum-900 border border-gold-400/25 rounded-none text-center space-y-4 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.03)_0,transparent_100%)] pointer-events-none" />
         <h3 className="text-white font-display text-base tracking-wider font-semibold">Still Have Questions?</h3>
         <p className="text-gray-400 text-xs max-w-sm mx-auto leading-relaxed font-sans">

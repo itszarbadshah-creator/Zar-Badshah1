@@ -49,9 +49,17 @@ export default function Navbar({
   };
 
   return (
-    <nav className="sticky top-0 z-40 w-full dark-glass border-b border-gold-500/10 transition-all duration-300" id="main-navigation-bar">
+    <header className="sticky top-0 z-40 w-full" id="main-header">
+      {/* Royal announcement bar */}
+      <div className="bg-gradient-to-r from-plum-800 via-plum-600 to-plum-800 text-gold-200 text-center py-1.5 px-4 border-b border-gold-400/30" id="announcement-bar">
+        <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.25em]">
+          ⚜ The Royal Trio Is Live — Majnu · Laila · Dream ⚜
+          <span className="hidden sm:inline"> &nbsp;|&nbsp; Cash on Delivery Across Pakistan</span>
+        </p>
+      </div>
+    <nav className="w-full bg-black/95 backdrop-blur-md border-b-2 border-gold-400/50 shadow-[0_1px_0_rgba(212,175,55,0.25),0_10px_40px_rgba(0,0,0,0.8)] transition-all duration-300" id="main-navigation-bar">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex items-center justify-between h-24">
           
           {/* Mobile Menu Trigger */}
           <div className="flex md:hidden">
@@ -67,7 +75,7 @@ export default function Navbar({
 
           {/* Logo / Brand Name */}
           <div className="flex-1 md:flex-none flex justify-center md:justify-start items-center cursor-pointer" onClick={() => handleLinkClick('home')}>
-            <Logo variant="horizontal" size="xs" glow={true} className="hover:scale-105 transition-all duration-300" />
+            <Logo variant="horizontal" size="sm" glow={true} className="hover:scale-105 transition-all duration-300" />
           </div>
 
           {/* Desktop Navigation Links */}
@@ -76,10 +84,10 @@ export default function Navbar({
               <button
                 key={link.id}
                 onClick={() => handleLinkClick(link.id)}
-                className={`relative px-3 py-2 text-xs font-medium tracking-[0.15em] uppercase transition-all duration-200 cursor-pointer ${
+                className={`nav-gold-link relative px-3 py-2 text-xs font-semibold tracking-[0.2em] uppercase transition-all duration-200 cursor-pointer ${
                   activePage === link.id
-                    ? 'text-gold-400'
-                    : 'text-gray-300 hover:text-white'
+                    ? 'text-gold-300'
+                    : 'text-gray-200 hover:text-gold-300'
                 }`}
                 id={`nav-link-${link.id}`}
               >
@@ -138,6 +146,17 @@ export default function Navbar({
               <Download className="w-4 h-4 text-gold-400" />
               <span className="hidden lg:inline text-[10px] font-bold uppercase tracking-wider">Catalog</span>
             </button>
+
+            {/* Order on WhatsApp */}
+            <a
+              href="https://wa.me/923001211872?text=Assalamualaikum%20Zarbadshah%2C%20I%20want%20to%20order%20a%20perfume."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden lg:flex items-center gap-2 px-5 py-2.5 gold-gradient-bg text-black text-[10px] font-bold uppercase tracking-[0.2em] hover:shadow-[0_0_22px_rgba(212,175,55,0.55)] hover:scale-[1.03] transition-all duration-300"
+              id="navbar-whatsapp-order-btn"
+            >
+              Order Now
+            </a>
 
             {/* Wishlist */}
             <button
@@ -208,5 +227,6 @@ export default function Navbar({
         </div>
       )}
     </nav>
+    </header>
   );
 }

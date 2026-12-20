@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Muse preview builds
+zarbadshah-*-preview.zip
+zarbadshah-*-cloudflare.zip
+dist/

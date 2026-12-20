@@ -4,23 +4,143 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Cinzel", Georgia, serif;
-  
-  --color-gold-50: #fbf9f2;
-  --color-gold-100: #f7edd3;
-  --color-gold-200: #eedda6;
-  --color-gold-300: #e5c050;
-  --color-gold-400: #D4AF37;
-  --color-gold-500: #C59F2D;
-  --color-gold-600: #aa7f22;
-  --color-gold-700: #885e19;
-  --color-gold-800: #6d4b14;
-  --color-gold-900: #563911;
-  --color-gold-950: #331f06;
+
+  /* Midnight Plum & Champagne theme */
+  --color-black: #1B0716;
+  --color-gray-200: #E7D9EC;
+  --color-gray-300: #D8C6DE;
+  --color-gray-400: #B79FC2;
+  --color-gray-500: #9A7FA8;
+  --color-gray-600: #7A5F88;
+
+  --color-plum-200: #E7D9EC;
+  --color-plum-300: #C9A8D8;
+  --color-plum-400: #A86FC0;
+  --color-plum-500: #7E3E96;
+  --color-plum-600: #5B256E;
+  --color-plum-700: #43184F;
+  --color-plum-800: #2E0F38;
+  --color-plum-900: #220A29;
+  --color-plum-950: #1B0716;
+
+  --color-gold-50: #fdf8ef;
+  --color-gold-100: #f9eed8;
+  --color-gold-200: #f3ddb4;
+  --color-gold-300: #F0D3A0;
+  --color-gold-400: #E3B778;
+  --color-gold-500: #C99B5F;
+  --color-gold-600: #A97C46;
+  --color-gold-700: #856034;
+  --color-gold-800: #634726;
+  --color-gold-900: #463218;
+  --color-gold-950: #2b1d0c;
+  --color-royal-900: #2E0F38;
+  --color-royal-950: #1B0716;
 }
 
 body {
-  background-color: #050505;
+  background-color: #1B0716;
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(227, 183, 120, 0.07) 0, transparent 40%),
+    radial-gradient(circle at 85% 20%, rgba(126, 62, 150, 0.22) 0, transparent 45%);
+  background-attachment: fixed;
   color: #ffffff;
+}
+
+/* Ornate royal divider: gold line with a centre diamond */
+@utility royal-divider {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.55) 50%, transparent 100%);
+}
+
+.royal-divider::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: #D4AF37;
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.8);
+}
+
+/* Royal motion: slow cinematic zoom for hero imagery */
+@keyframes kenburns {
+  0% { transform: scale(1) translateY(0); }
+  100% { transform: scale(1.12) translateY(-1.5%); }
+}
+
+@utility animate-kenburns {
+  animation: kenburns 18s ease-in-out infinite alternate;
+}
+
+/* Animated gold shine sweeping across headline text */
+@keyframes gold-shine {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@utility gold-shine-text {
+  background: linear-gradient(110deg, #fcfbf6 0%, #D4AF37 35%, #fff3c4 50%, #D4AF37 65%, #aa7f22 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gold-shine 6s linear infinite;
+}
+
+/* Gentle floating glow for hero accents */
+@keyframes float-glow {
+  0%, 100% { transform: translateY(0); opacity: 0.55; }
+  50% { transform: translateY(-14px); opacity: 0.9; }
+}
+
+@utility animate-float-glow {
+  animation: float-glow 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-kenburns, .gold-shine-text, .animate-float-glow {
+    animation: none;
+  }
+}
+
+/* Black & gold duotone for hero film */
+@utility gold-duotone {
+  filter: sepia(0.55) saturate(1.35) hue-rotate(-12deg) brightness(0.62) contrast(1.12);
+}
+
+/* Scrolling royal marquee */
+@keyframes marquee-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@utility animate-marquee {
+  animation: marquee-scroll 28s linear infinite;
+}
+
+/* Animated gold underline for nav links */
+@utility nav-gold-link {
+  position: relative;
+}
+
+.nav-gold-link::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+  transition: width 0.35s ease, left 0.35s ease;
+}
+
+.nav-gold-link:hover::after {
+  width: 90%;
+  left: 5%;
 }
 
 @utility gold-gradient-text {

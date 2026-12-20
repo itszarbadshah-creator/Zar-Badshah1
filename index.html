@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Zarbadshah Perfumes | Royal Luxury Fragrances</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta property="og:image" content="/images/logo-full.png" />
     <meta name="description" content="Premium, modern, luxury eCommerce website for Zarbadshah Perfumes, offering high-end long-lasting fragrances with elegant Pakistani craft." />
     <meta property="og:title" content="Zarbadshah Perfumes | Royal Luxury Fragrances" />
     <meta property="og:description" content="Premium, modern, luxury eCommerce website for Zarbadshah Perfumes, offering high-end long-lasting fragrances with elegant Pakistani craft." />
@@ -12,9 +14,26 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-[#050505] text-white selection:bg-gold-500 selection:text-black">
+  <body class="bg-plum-950 text-white selection:bg-gold-500 selection:text-black">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+  
+    <!-- Netlify Forms: website orders are saved here (Netlify dashboard > Forms) -->
+    <form name="zarbadshah-orders" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="text" name="bot-field" />
+      <input type="text" name="order-id" />
+      <input type="text" name="customer-name" />
+      <input type="text" name="phone" />
+      <input type="email" name="email" />
+      <input type="text" name="address" />
+      <input type="text" name="city" />
+      <textarea name="items"></textarea>
+      <input type="text" name="subtotal" />
+      <input type="text" name="discount" />
+      <input type="text" name="total" />
+      <input type="text" name="payment-method" />
+      <input type="text" name="date" />
+    </form>
   </body>
 </html>
 

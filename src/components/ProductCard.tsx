@@ -30,7 +30,7 @@ export default function ProductCard({
   return (
     <div 
       onClick={() => onSelect(product.id)}
-      className="group relative bg-[#0A0A0A] border border-gold-400/20 rounded-none overflow-hidden hover:border-gold-400/60 transition-all duration-300 shadow-2xl hover:shadow-[0_12px_32px_rgba(212,175,55,0.1)] flex flex-col h-full cursor-pointer"
+      className="group relative bg-plum-900 border border-gold-400/20 rounded-none overflow-hidden hover:border-gold-400/60 transition-all duration-300 shadow-2xl hover:shadow-[0_12px_32px_rgba(212,175,55,0.1)] flex flex-col h-full cursor-pointer"
       id={`product-card-${product.id}`}
     >
       {/* Badge container */}

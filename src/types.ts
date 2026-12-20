@@ -28,6 +28,7 @@ export interface Product {
   reviews: Review[];
   isFeatured?: boolean;
   isBestSeller?: boolean;
+  isHidden?: boolean; // hidden from the storefront for now (coming soon)
   intensity: 'Subtle' | 'Moderate' | 'Intense';
   longevity: '4-6 Hours' | '6-8 Hours' | '8-12 Hours' | '12+ Hours';
 }
@@ -42,4 +43,4 @@ export interface WishlistItem {
   product: Product;
 }
 
-export type PageId = 'home' | 'shop' | 'men' | 'women' | 'unisex' | 'about' | 'contact' | 'faqs' | 'product-detail' | 'wishlist' | 'cart' | 'checkout' | 'order-tracking';
+export type PageId = 'home' | 'shop' | 'men' | 'women' | 'unisex' | 'about' | 'contact' | 'faqs' | 'policies' | 'product-detail' | 'wishlist' | 'cart' | 'checkout' | 'order-tracking';

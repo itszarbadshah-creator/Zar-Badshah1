@@ -114,7 +114,7 @@ export default function OrderTrackingView({
       </div>
 
       {/* Search Input Card */}
-      <div className="bg-[#0A0A0A] border border-gold-400/20 rounded-none p-6 mb-10 max-w-lg mx-auto">
+      <div className="bg-plum-900 border border-gold-400/20 rounded-none p-6 mb-10 max-w-lg mx-auto">
         <form onSubmit={handleSearch} className="flex gap-2 font-sans">
           <div className="relative flex-1">
             <input
@@ -154,7 +154,7 @@ export default function OrderTrackingView({
         <div className="space-y-8 animate-in fade-in duration-300" id="order-tracking-details-panel">
           
           {/* Summary Banner */}
-          <div className="p-6 bg-[#0A0A0A] border border-gold-400/20 rounded-none grid grid-cols-1 sm:grid-cols-3 gap-6 text-center sm:text-left font-sans">
+          <div className="p-6 bg-plum-900 border border-gold-400/20 rounded-none grid grid-cols-1 sm:grid-cols-3 gap-6 text-center sm:text-left font-sans">
             <div className="space-y-1">
               <span className="text-[10px] text-gray-500 uppercase font-semibold">Active Reference</span>
               <p className="text-white font-mono font-bold text-sm">{activeOrder.orderId}</p>
@@ -175,7 +175,7 @@ export default function OrderTrackingView({
           </div>
 
           {/* Glowing Milestones Timeline */}
-          <div className="bg-[#0A0A0A] border border-gold-400/20 p-8 rounded-none relative overflow-hidden">
+          <div className="bg-plum-900 border border-gold-400/20 p-8 rounded-none relative overflow-hidden">
             <h3 className="text-white font-display text-sm font-bold uppercase tracking-wider mb-8">Dissemination Milestones</h3>
             
             <div className="relative font-sans space-y-8 pl-8 border-l border-gold-400/20" id="tracking-timeline-milestones">
@@ -220,7 +220,7 @@ export default function OrderTrackingView({
           </div>
 
           {/* Purchased Items List */}
-          <div className="p-6 bg-[#0A0A0A] border border-gold-400/20 rounded-none space-y-4 font-sans text-xs">
+          <div className="p-6 bg-plum-900 border border-gold-400/20 rounded-none space-y-4 font-sans text-xs">
             <h3 className="text-white font-display text-sm font-bold uppercase tracking-wider border-b border-gold-400/15 pb-3">Scent Items Packed</h3>
             
             <div className="space-y-3">

@@ -7,6 +7,7 @@ export const products: Product[] = [
   {
     id: 'white-oud',
     name: 'White Oud',
+    isHidden: true,
     collection: 'men',
     price: 3850,
     originalPrice: 4800,
@@ -37,7 +38,7 @@ export const products: Product[] = [
     collection: 'men',
     price: 2499,
     originalPrice: 4200,
-    image: '/src/assets/images/perfume_majnu_1783495911302.jpg',
+    image: '/images/products/majnu.jpg',
     shortDescription: 'A passionate, deep, smoky amber with rich undertones of raw leather and pink pepper.',
     description: 'Majnu is a scent of devotion, mystery, and raw confidence. Named after the legendary lover, this fragrance blends intense dark leather with vibrant pink pepper and rich patchouli. It is smoky, resinous, and deeply passionate, drying down to an amber-infused musk that clings elegantly to the skin. Made for the bold, charismatic man who leaves an unforgettable impression.',
     notes: {
@@ -59,6 +60,7 @@ export const products: Product[] = [
   {
     id: 'sultan',
     name: 'Sultan',
+    isHidden: true,
     collection: 'men',
     price: 3950,
     originalPrice: 4950,
@@ -86,9 +88,9 @@ export const products: Product[] = [
     id: 'laila',
     name: 'Laila',
     collection: 'women',
-    price: 3450,
+    price: 2199,
     originalPrice: 4200,
-    image: '/src/assets/images/perfume_laila_1783495931947.jpg',
+    image: '/images/products/laila.jpg',
     shortDescription: 'A dreamy, delicate bouquet of romantic roses, fresh peonies, and soft white musk.',
     description: 'Laila is the essence of delicate elegance and romantic dreams. It opens with a sparkling burst of fresh rose petals, soft pink peonies, and bright mandarin orange. The heart reveals juicy apricots and peaches blended with night-blooming jasmine, settling into a powdery cloud of luxurious white musk and creamy sandalwood. Elegant, soft, and beautifully feminine.',
     notes: {
@@ -111,6 +113,7 @@ export const products: Product[] = [
   {
     id: 'darshi',
     name: 'Darshi',
+    isHidden: true,
     collection: 'women',
     price: 3650,
     originalPrice: 4500,
@@ -136,6 +139,7 @@ export const products: Product[] = [
   {
     id: 'ishq',
     name: 'Ishq',
+    isHidden: true,
     collection: 'women',
     price: 3850,
     originalPrice: 4800,
@@ -163,9 +167,9 @@ export const products: Product[] = [
     id: 'dream',
     name: 'Dream',
     collection: 'unisex',
-    price: 3750,
+    price: 2199,
     originalPrice: 4600,
-    image: '/src/assets/images/perfume_dream_1783495948982.jpg',
+    image: '/images/products/dream.jpg',
     shortDescription: 'An ethereal, celestial ocean breeze combined with earthy sage, lavender, and cedar.',
     description: 'Dream is a universal, fluid masterpiece that transcends boundaries. Evoking a high-altitude sea breeze drifting over rugged cedar cliffs, it starts with fresh Calabrian bergamot, sea salt, and aromatic sage. The heart introduces calming lavender, ambrette seeds, and clean ocean seaweed, settling into a long-lasting base of driftwood, cedarwood, and clean musk. Truly a dream of clean sophistication.',
     notes: {
@@ -188,6 +192,7 @@ export const products: Product[] = [
   {
     id: 'izhaar',
     name: 'Izhaar',
+    isHidden: true,
     collection: 'unisex',
     price: 3950,
     originalPrice: 4900,

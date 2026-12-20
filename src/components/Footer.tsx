@@ -8,7 +8,7 @@ interface FooterProps {
 
 export default function Footer({ onNavigate }: FooterProps) {
   return (
-    <footer className="bg-[#050505] border-t border-gold-500/10 text-gray-400 font-sans mt-auto" id="main-application-footer">
+    <footer className="bg-plum-950 border-t border-gold-500/10 text-gray-400 font-sans mt-auto" id="main-application-footer">
       
       {/* Upper Footer: Value Propositions Summary */}
       <div className="border-b border-gold-500/5 py-8 bg-black/40">
@@ -85,6 +85,11 @@ export default function Footer({ onNavigate }: FooterProps) {
               <li>
                 <button onClick={() => onNavigate('faqs')} className="hover:text-gold-400 transition-colors duration-200 text-left">
                   Help & FAQs
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('policies')} className="hover:text-gold-400 transition-colors duration-200 text-left">
+                  Shipping, Returns & Privacy
                 </button>
               </li>
             </ul>
@@ -173,8 +178,6 @@ export default function Footer({ onNavigate }: FooterProps) {
             <span className="text-[10px] text-gray-500 mr-2 font-display uppercase tracking-widest">ACCEPTED PAYMENTS:</span>
             <div className="px-2 py-1 bg-neutral-900 border border-neutral-800 text-[9px] text-gold-400 font-semibold tracking-wider rounded uppercase">Cash On Delivery</div>
             <div className="px-2 py-1 bg-neutral-900 border border-neutral-800 text-[9px] text-emerald-400 font-semibold tracking-wider rounded uppercase">EasyPaisa</div>
-            <div className="px-2 py-1 bg-neutral-900 border border-neutral-800 text-[9px] text-rose-500 font-semibold tracking-wider rounded uppercase">JazzCash</div>
-            <div className="px-2 py-1 bg-neutral-900 border border-neutral-800 text-[9px] text-blue-400 font-semibold tracking-wider rounded uppercase">Bank Transfer</div>
           </div>
         </div>
       </div>

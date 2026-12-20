@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, ShoppingBag, Zap, Minus, Plus, Star, Award, ShieldCheck, ChevronRight, MessageSquare, CornerDownRight } from 'lucide-react';
+import { Heart, ShoppingBag, Zap, Minus, Plus, Star, Award, ShieldCheck, ChevronRight, MessageSquare, MessageCircle, CornerDownRight } from 'lucide-react';
 import { Product, Review } from '../types';
 import { formatPKR } from '../data/products';
 import ProductCard from './ProductCard';
@@ -158,10 +158,10 @@ export default function ProductDetailView({
 
           {/* Scent Attribute Quick Badges */}
           <div className="flex flex-wrap gap-2 pt-1">
-            <span className="px-2.5 py-1 bg-[#0A0A0A] border border-gold-400/20 text-[10px] text-gray-400 rounded-none font-mono">
+            <span className="px-2.5 py-1 bg-plum-900 border border-gold-400/20 text-[10px] text-gray-400 rounded-none font-mono">
               Intensity: <strong className="text-white">{product.intensity}</strong>
             </span>
-            <span className="px-2.5 py-1 bg-[#0A0A0A] border border-gold-400/20 text-[10px] text-gray-400 rounded-none font-mono">
+            <span className="px-2.5 py-1 bg-plum-900 border border-gold-400/20 text-[10px] text-gray-400 rounded-none font-mono">
               Longevity: <strong className="text-white">{product.longevity}</strong>
             </span>
           </div>
@@ -192,7 +192,7 @@ export default function ProductDetailView({
                   className={`px-5 py-2.5 text-xs font-bold tracking-widest rounded-none border uppercase transition-all cursor-pointer ${
                     selectedSize === size
                       ? 'bg-gold-400 border-gold-400 text-black shadow-lg'
-                      : 'border-gold-400/20 text-gray-400 hover:text-white hover:border-gold-400/50 bg-[#0A0A0A]'
+                      : 'border-gold-400/20 text-gray-400 hover:text-white hover:border-gold-400/50 bg-plum-900'
                   }`}
                 >
                   {size}
@@ -204,7 +204,7 @@ export default function ProductDetailView({
           {/* Quantity Controls */}
           <div className="space-y-3 pt-2">
             <span className="text-xs text-gray-400 uppercase tracking-widest font-semibold block">Quantity:</span>
-            <div className="inline-flex items-center bg-[#0A0A0A] border border-gold-400/20 rounded-none">
+            <div className="inline-flex items-center bg-plum-900 border border-gold-400/20 rounded-none">
               <button
                 onClick={handleDecrement}
                 className="p-2.5 text-gray-500 hover:text-white transition-colors cursor-pointer"
@@ -229,7 +229,7 @@ export default function ProductDetailView({
             {/* Add to Cart button */}
             <button
               onClick={(e) => onAddToCart(product, selectedSize, quantity, e)}
-              className="flex items-center justify-center gap-2 py-4 px-6 bg-[#0A0A0A] hover:bg-neutral-900 border border-gold-400/20 hover:border-gold-400/50 text-white rounded-none text-xs font-bold uppercase tracking-[0.2em] transition-all cursor-pointer"
+              className="flex items-center justify-center gap-2 py-4 px-6 bg-plum-900 hover:bg-neutral-900 border border-gold-400/20 hover:border-gold-400/50 text-white rounded-none text-xs font-bold uppercase tracking-[0.2em] transition-all cursor-pointer"
               id="product-detail-add-to-cart-btn"
             >
               <ShoppingBag className="w-4 h-4 text-gold-400" />
@@ -246,6 +246,18 @@ export default function ProductDetailView({
               <span>Buy Now</span>
             </button>
 
+            {/* Order on WhatsApp with prefilled product details */}
+            <a
+              href={`https://wa.me/923001211872?text=${encodeURIComponent(`Assalamualaikum Zarbadshah, I want to order ${product.name} (${selectedSize}) x${quantity}. Please confirm availability and total.`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sm:col-span-2 flex items-center justify-center gap-2 py-4 px-6 bg-[#128C4B]/15 hover:bg-[#128C4B] border border-[#25D366]/40 hover:border-[#25D366] text-[#25D366] hover:text-white rounded-none text-xs font-bold uppercase tracking-[0.2em] transition-all cursor-pointer"
+              id="product-detail-whatsapp-order-btn"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Order on WhatsApp</span>
+            </a>
+
           </div>
 
           {/* Wishlist Shortcut & Trust Signals */}
@@ -261,7 +273,7 @@ export default function ProductDetailView({
             
             <div className="flex items-center gap-1.5 text-[10px] text-gray-500 font-mono">
               <ShieldCheck className="w-4 h-4 text-gold-400" />
-              <span>COD / EasyPaisa / JazzCash</span>
+              <span>COD / EasyPaisa</span>
             </div>
           </div>
 
@@ -325,7 +337,7 @@ export default function ProductDetailView({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 animate-in fade-in duration-300" id="fragrance-notes-panel">
             
             {/* Top Notes */}
-            <div className="p-6 bg-[#0A0A0A] border border-gold-400/20 rounded-none space-y-3">
+            <div className="p-6 bg-plum-900 border border-gold-400/20 rounded-none space-y-3">
               <span className="text-[10px] text-gold-400 font-bold uppercase tracking-wider block">INITIAL IMPACT</span>
               <h4 className="text-white font-display text-sm font-bold uppercase tracking-widest border-b border-gold-400/10 pb-2">Top Notes</h4>
               <ul className="space-y-2 text-xs text-gray-400 list-disc list-inside">
@@ -337,7 +349,7 @@ export default function ProductDetailView({
             </div>
 
             {/* Heart Notes */}
-            <div className="p-6 bg-[#0A0A0A] border border-gold-400/20 rounded-none space-y-3">
+            <div className="p-6 bg-plum-900 border border-gold-400/20 rounded-none space-y-3">
               <span className="text-[10px] text-gold-400 font-bold uppercase tracking-wider block">THE SOUL</span>
               <h4 className="text-white font-display text-sm font-bold uppercase tracking-widest border-b border-gold-400/10 pb-2">Heart Notes</h4>
               <ul className="space-y-2 text-xs text-gray-400 list-disc list-inside">
@@ -349,7 +361,7 @@ export default function ProductDetailView({
             </div>
 
             {/* Base Notes */}
-            <div className="p-6 bg-[#0A0A0A] border border-gold-400/20 rounded-none space-y-3">
+            <div className="p-6 bg-plum-900 border border-gold-400/20 rounded-none space-y-3">
               <span className="text-[10px] text-gold-400 font-bold uppercase tracking-wider block">THE COLD DRY DOWN</span>
               <h4 className="text-white font-display text-sm font-bold uppercase tracking-widest border-b border-gold-400/10 pb-2">Base Notes</h4>
               <ul className="space-y-2 text-xs text-gray-400 list-disc list-inside">
@@ -372,7 +384,7 @@ export default function ProductDetailView({
               {/* Existing Reviews List */}
               <div className="lg:col-span-2 space-y-6">
                 {reviewsList.map((rev) => (
-                  <div key={rev.id} className="p-5 bg-[#0A0A0A] border border-gold-400/15 rounded-none space-y-2 shadow-xl">
+                  <div key={rev.id} className="p-5 bg-plum-900 border border-gold-400/15 rounded-none space-y-2 shadow-xl">
                     <div className="flex items-center justify-between">
                       <span className="text-white text-xs font-bold uppercase tracking-wider">{rev.author}</span>
                       <span className="text-[10px] text-gray-500 font-mono">{rev.date}</span>
@@ -388,7 +400,7 @@ export default function ProductDetailView({
               </div>
 
               {/* Add Custom Review Form */}
-              <div className="p-6 bg-[#0A0A0A] border border-gold-400/20 rounded-none space-y-4 shadow-xl">
+              <div className="p-6 bg-plum-900 border border-gold-400/20 rounded-none space-y-4 shadow-xl">
                 <h4 className="text-white font-display text-sm font-bold uppercase tracking-wider">Leave a Review</h4>
                 
                 <form onSubmit={handleReviewSubmit} className="space-y-3 font-sans">
@@ -492,7 +504,7 @@ export default function ProductDetailView({
                 <div 
                   key={p.id}
                   onClick={() => onSelectProduct(p.id)}
-                  className="group cursor-pointer bg-[#0A0A0A] hover:bg-[#121212] border border-gold-400/10 hover:border-gold-400/30 p-3 rounded-none transition-all"
+                  className="group cursor-pointer bg-plum-900 hover:bg-[#121212] border border-gold-400/10 hover:border-gold-400/30 p-3 rounded-none transition-all"
                   id={`recent-view-card-${p.id}`}
                 >
                   <div className="aspect-square bg-black overflow-hidden rounded-none mb-3">

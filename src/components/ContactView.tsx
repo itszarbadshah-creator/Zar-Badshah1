@@ -84,7 +84,7 @@ export default function ContactView() {
             {/* Email card */}
             <a 
               href="mailto:itszarbadshah@gmail.com"
-              className="flex items-start gap-4 p-5 bg-[#0A0A0A] hover:bg-[#0F0F0F] border border-gold-400/20 rounded-none transition-all duration-300 group cursor-pointer"
+              className="flex items-start gap-4 p-5 bg-plum-900 hover:bg-plum-800 border border-gold-400/20 rounded-none transition-all duration-300 group cursor-pointer"
               id="contact-email-link"
             >
               <div className="p-3 bg-gold-400/10 text-gold-400 rounded-none group-hover:bg-gold-400/20 transition-all">
@@ -98,7 +98,7 @@ export default function ContactView() {
             </a>
 
             {/* Head office location */}
-            <div className="flex items-start gap-4 p-5 bg-[#0A0A0A] border border-gold-400/10 rounded-none">
+            <div className="flex items-start gap-4 p-5 bg-plum-900 border border-gold-400/10 rounded-none">
               <div className="p-3 bg-gold-400/10 text-gold-400 rounded-none">
                 <MapPin className="w-5 h-5" />
               </div>
@@ -110,7 +110,7 @@ export default function ContactView() {
             </div>
 
             {/* Balakot outlet location */}
-            <div className="flex items-start gap-4 p-5 bg-[#0A0A0A] border border-gold-400/10 rounded-none">
+            <div className="flex items-start gap-4 p-5 bg-plum-900 border border-gold-400/10 rounded-none">
               <div className="p-3 bg-gold-400/10 text-gold-400 rounded-none">
                 <MapPin className="w-5 h-5" />
               </div>
@@ -125,7 +125,7 @@ export default function ContactView() {
         </div>
 
         {/* Right column: Interactive Form (lg:col-span-7) */}
-        <div className="lg:col-span-7 p-8 sm:p-10 bg-[#0A0A0A] border border-gold-400/20 rounded-none shadow-2xl relative">
+        <div className="lg:col-span-7 p-8 sm:p-10 bg-plum-900 border border-gold-400/20 rounded-none shadow-2xl relative">
           
           <h3 className="text-white font-display text-lg font-semibold tracking-wider mb-6">Send an Inquiry</h3>
           

@@ -6,6 +6,8 @@ import { downloadHtmlCatalog } from '../utils/htmlExporter';
 import ProductCard from './ProductCard';
 import PerfumeImage from './PerfumeImage';
 import Logo from './Logo';
+import VideoShowcase from './VideoShowcase';
+import { motion } from 'motion/react';
 
 interface HomeViewProps {
   products: Product[];
@@ -33,70 +35,48 @@ export default function HomeView({
 
   const campaigns = [
     {
-      id: 'collection',
-      title: 'Zarbadshah Collection',
-      tagline: 'Discover Your Royalty',
-      image: '/src/assets/images/campaign_collection_1783498452704.jpg',
-      description: 'Zarbadshah Perfumes brings you elite, long-lasting fragrances designed with pure obsession. Each blend is formulated using ultra-concentration oils to ensure you carry an aroma of prestige and majesty wherever you go.',
-      targetProductId: 'white-oud',
+      id: 'royal-trio',
+      title: 'The Royal Trio',
+      tagline: 'Majnu · Laila · Dream',
+      image: '/images/royal-trio-poster.jpg',
+      description: 'Three scents. Three stories. One royal identity. Majnu, Laila and Dream — the signature collection of Zarbadshah, crafted with ultra-concentration oils for a presence that lasts all day.',
+      targetProductId: 'majnu',
       themeColor: '#D4AF37',
-      badge: '⚜ ROYAL ASSORTMENT ⚜',
-      notes: ['Oud', 'Saffron', 'Vanilla', 'Rose', 'Caramel']
+      badge: '⚜ THE ROYAL TRIO ⚜',
+      notes: ['Leather', 'Rose', 'Vanilla', 'Amber']
     },
     {
-      id: 'izhaar',
-      title: 'Izhaar: Unspoken Emotions',
-      tagline: 'Express What Words Cannot',
-      image: '/src/assets/images/perfume_izhaar_1783498426271.jpg',
-      description: 'An intimate, deep, and utterly seductive blend of precious cardamoms, pink pepper, black rose, and warm amberwood. Designed to capture unspoken emotions and leave an unforgettable romantic presence.',
-      targetProductId: 'izhaar',
-      themeColor: '#E2E8F0',
-      badge: '✦ NEW LAUNCH ✦',
-      notes: ['Cardamom', 'Black Rose', 'Saffron', 'Amberwood']
-    },
-    {
-      id: 'sultan',
-      title: 'Sultan: The Scent of Royalty',
-      tagline: 'Absolute Power & Majesty',
-      image: '/src/assets/images/campaign_sultan_1783498521001.jpg',
-      description: 'A majestic royal blend opening with opulent saffron and warm nutmeg, dry-coating into a rich base of pure agarwood, golden amber, and soft leather. Crafted for those who command the room.',
-      targetProductId: 'sultan',
-      themeColor: '#3B82F6',
-      badge: '⚜ EXECUTIVES\' SELECTION ⚜',
-      notes: ['Saffron', 'Nutmeg', 'Agarwood', 'Royal Amber']
+      id: 'majnu',
+      title: 'Majnu: Strength in Every Note',
+      tagline: 'Smoky Leather & Passionate Devotion',
+      image: '/images/products/majnu-campaign.jpg',
+      description: 'A dense, mysterious fragrance merging smoky Tuscan leather, patchouli, and vibrant pink pepper with a warm amber dry-down. For the confident man who leaves an indelible mark.',
+      targetProductId: 'majnu',
+      themeColor: '#E9C766',
+      badge: '✦ CHARISMATIC TRAIL ✦',
+      notes: ['Pink Pepper', 'Tuscan Leather', 'Patchouli', 'Amber']
     },
     {
       id: 'laila',
-      title: 'Laila: The Scent of Royalty',
+      title: 'Laila: Become Your Identity',
       tagline: 'A Dreamy, Romantic Bouquet',
-      image: '/src/assets/images/campaign_laila_1783498547131.jpg',
+      image: '/images/products/laila-campaign.jpg',
       description: 'Delicate Damask roses and pink peonies combined with velvety peaches and sweet apricots, settling into a powdery, celestial cloud of clean white musk. Ethereal, gentle, and deeply elegant.',
       targetProductId: 'laila',
-      themeColor: '#A78BFA',
+      themeColor: '#D4AF37',
       badge: '✿ ROMANTIC BEST-SELLER ✿',
       notes: ['Damask Rose', 'Peony', 'Peach', 'White Musk']
     },
     {
-      id: 'darshi',
-      title: 'Darshi: The Scent of Royalty',
-      tagline: 'An Irresistible Gourmand Embrace',
-      image: '/src/assets/images/campaign_darshi_1783498572824.jpg',
-      description: 'A seductive ylang-ylang fragrance wrapped in rich Madagascar vanilla, smooth butter caramel, and creamy coconut milk. Warm, delicious, and completely head-turning.',
-      targetProductId: 'darshi',
-      themeColor: '#F472B6',
-      badge: '⚜ CAPTIVATING GOURMAND ⚜',
-      notes: ['Vanilla', 'Caramel', 'Coconut Milk', 'Benzoin']
-    },
-    {
-      id: 'majnu',
-      title: 'Majnu: The Scent of Royalty',
-      tagline: 'Smoky Leather & Passionate Devotion',
-      image: '/src/assets/images/campaign_majnu_1783498599124.jpg',
-      description: 'A dense, mysterious fragrance merging smoky Tuscan leather, patchouli, and vibrant pink pepper with a warm amber dry-down. For the confident man who leaves an indelible mark.',
-      targetProductId: 'majnu',
-      themeColor: '#E2E8F0',
-      badge: '✦ CHARISMATIC TRAIL ✦',
-      notes: ['Pink Pepper', 'Tuscan Leather', 'Patchouli', 'Amber']
+      id: 'dream',
+      title: 'Dream: Made for Every Soul',
+      tagline: 'An Ethereal, Celestial Aura',
+      image: '/images/products/dream-campaign.jpg',
+      description: 'A soft, luminous blend that floats like a morning mist — gentle florals over creamy vanilla and clean musk. Made for him, made for her, made for every soul.',
+      targetProductId: 'dream',
+      themeColor: '#F3D98B',
+      badge: '☁ CELESTIAL UNISEX ☁',
+      notes: ['Bergamot', 'White Flowers', 'Vanilla', 'Soft Musk']
     }
   ];
 
@@ -143,15 +123,15 @@ export default function HomeView({
       name: 'Major Daniyal Rizwan',
       location: 'Rawalpindi',
       rating: 5,
-      text: 'I ordered Sultan and White Oud. To be honest, I was skeptical at first, but the formulation is top-notch. Sultan has a magnificent royal projection. Lasts easily throughout my long duty days.',
-      product: 'Sultan'
+      text: 'I ordered Majnu. To be honest, I was skeptical at first, but the formulation is top-notch. Majnu has a magnificent royal projection. Lasts easily throughout my long duty days.',
+      product: 'Majnu'
     },
     {
       name: 'Dr. Amna Shah',
       location: 'Lahore',
       rating: 5,
-      text: 'Laila is a gorgeous romantic dream! smells exactly like fresh dewy pink roses. And Darshi has that gorgeous rich caramel vanilla dry-down that smells highly premium. Excellent client support on WhatsApp!',
-      product: 'Laila & Darshi'
+      text: 'Laila is a gorgeous romantic dream! smells exactly like fresh dewy pink roses. And Dream has that gorgeous soft, premium dry-down. Excellent client support on WhatsApp!',
+      product: 'Laila & Dream'
     },
     {
       name: 'Zaryab Choudhry',
@@ -177,16 +157,24 @@ export default function HomeView({
       {/* 1. Hero Section */}
       <section className="relative w-full min-h-[85vh] flex items-center bg-black overflow-hidden py-16 md:py-0" id="hero-section">
         
-        {/* Background Image with Deep Dark Overlay */}
+        {/* Background: royal trio banner artwork */}
         <div className="absolute inset-0 z-0">
-          <PerfumeImage
-            src={HERO_IMAGE}
-            alt="Zarbadshah Perfumes Hero"
-            fallbackTitle="Zarbadshah Imperial Scent"
-            className="w-full h-full object-cover opacity-60 scale-105 filter brightness-[0.7] transition-all duration-1000"
+          <img
+            src="/images/royal-trio-banner.jpg"
+            alt="Zarbadshah Royal Trio — Majnu, Laila and Dream"
+            className="w-full h-full object-cover object-[70%_center] animate-kenburns"
           />
+          <div className="absolute inset-0 bg-gradient-to-r from-plum-950 via-plum-950/70 to-transparent" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(227,183,120,0.10)_0,transparent_55%)]" />
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/30" />
+          <div className="absolute -top-24 right-[12%] w-72 h-72 rounded-full bg-gold-400/10 blur-3xl animate-float-glow pointer-events-none" />
+          <div className="absolute bottom-[-80px] left-[30%] w-56 h-56 rounded-full bg-gold-500/10 blur-3xl animate-float-glow pointer-events-none" />
+          {/* Ornate royal frame corners */}
+          <div className="absolute top-4 left-4 w-14 h-14 border-t-2 border-l-2 border-gold-400/50 pointer-events-none" />
+          <div className="absolute top-4 right-4 w-14 h-14 border-t-2 border-r-2 border-gold-400/50 pointer-events-none" />
+          <div className="absolute bottom-4 left-4 w-14 h-14 border-b-2 border-l-2 border-gold-400/50 pointer-events-none" />
+          <div className="absolute bottom-4 right-4 w-14 h-14 border-b-2 border-r-2 border-gold-400/50 pointer-events-none" />
         </div>
 
         {/* Hero Content */}
@@ -194,15 +182,22 @@ export default function HomeView({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             
             {/* Left Column: Premium Text & CTA */}
-            <div className="lg:col-span-7 space-y-6">
-              <span className="inline-flex items-center gap-2 px-3 py-1 bg-gold-400/10 border border-gold-400/30 rounded-full text-[10px] font-bold tracking-[0.2em] text-gold-400 uppercase">
-                ⚜ Premium Fragrances Pakistan ⚜
+            <motion.div
+              initial={{ opacity: 0, y: 36 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, ease: 'easeOut' }}
+              className="lg:col-span-7 space-y-6"
+            >
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-black/60 border border-gold-400/50 text-[10px] font-bold tracking-[0.3em] text-gold-300 uppercase shadow-[0_0_18px_rgba(212,175,55,0.25)]">
+                ⚜ Zarbadshah · Premium Fragrances Pakistan ⚜
               </span>
-              
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-bold tracking-tight text-white leading-tight">
+
+              <h1 className="text-5xl sm:text-6xl md:text-7xl font-display font-bold tracking-tight text-white leading-[1.05]">
                 The Scent <br className="hidden sm:inline" />
-                <span className="gold-gradient-text text-shadow-gold">of Royalty</span>
+                <span className="gold-shine-text text-shadow-gold">of Royalty</span>
               </h1>
+
+              <div className="royal-divider w-56" />
               
               <p className="text-gray-300 text-sm sm:text-base md:text-lg leading-relaxed max-w-lg font-sans">
                 Premium long-lasting fragrances crafted for every personality. Elevate your presence with royal formulations that stay with you all day.
@@ -237,30 +232,51 @@ export default function HomeView({
                   <Download className="w-4 h-4 animate-bounce" />
                   <span>Download Catalog</span>
                 </button>
-              </div>
-            </div>
 
-            {/* Right Column: Symmetrical Geometric Design Element */}
-            <div className="hidden lg:block lg:col-span-5 h-[420px] relative">
-              <div className="absolute right-0 bottom-0 w-full h-full bg-[#0F0F0F] border-l border-t border-gold-400/30 flex items-center justify-center p-8">
-                <div className="w-full h-full border border-gold-400/10 flex items-center justify-center">
-                  <div className="w-56 h-72 bg-gradient-to-t from-[#111111] to-[#222222] rounded-t-full border border-gold-400/40 relative flex flex-col items-center justify-end pb-8 shadow-2xl shadow-gold-400/20">
-                    <div className="absolute top-[40%] -translate-y-1/2 flex flex-col items-center w-full px-4">
-                      <Logo variant="emblem" size="sm" glow={true} className="h-16 w-16 mb-2" />
-                      <span className="text-xs text-gold-400/70 font-display tracking-[0.4em] mb-1">ZARBADSHAH</span>
-                      <span className="text-[7px] text-gray-500 tracking-[0.2em] uppercase">Extrait de Parfum</span>
-                    </div>
-                    <div className="w-12 h-[2px] bg-gold-400 mb-4"></div>
-                    <p className="text-[10px] tracking-[0.3em] opacity-40 uppercase font-mono font-semibold">Signature</p>
-                  </div>
-                </div>
+                <button
+                  onClick={() => {
+                    const target = document.getElementById('royal-films-section');
+                    if (target) target.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="px-6 py-3.5 bg-transparent hover:bg-gold-400/10 text-gold-300 border border-gold-400/30 rounded-none text-xs font-bold uppercase tracking-[0.15em] transition-all duration-300 cursor-pointer flex items-center gap-2"
+                  id="hero-watch-films-btn"
+                >
+                  <span>▶ Watch Royal Films</span>
+                </button>
               </div>
-            </div>
+
+            </motion.div>
 
           </div>
         </div>
 
       </section>
+
+      {/* Royal marquee + trust strip */}
+      <div className="bg-black border-y-2 border-gold-400/40 overflow-hidden py-3" id="royal-marquee">
+        <div className="flex whitespace-nowrap animate-marquee w-max">
+          {[0, 1].map((copy) => (
+            <span key={copy} className="text-gold-300 font-display text-sm tracking-[0.35em] uppercase pr-2">
+              ⚜ Majnu &nbsp;·&nbsp; Laila &nbsp;·&nbsp; Dream &nbsp;·&nbsp; The Scent of Royalty &nbsp;·&nbsp; Long Lasting &nbsp;·&nbsp; Cash on Delivery &nbsp;·&nbsp; 7-Day Exchange &nbsp;·&nbsp; Zarbadshah ⚜ &nbsp;
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="bg-plum-950 border-b border-gold-400/10" id="hero-trust-strip">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+          {[
+            { title: '12+ Hours', sub: 'Long-Lasting Sillage' },
+            { title: 'COD Available', sub: 'Cash on Delivery · EasyPaisa' },
+            { title: '3–5 Days', sub: 'Tracked Delivery in Pakistan' },
+            { title: '7-Day Exchange', sub: 'Hassle-Free Royal Promise' }
+          ].map((item) => (
+            <div key={item.title} className="space-y-1">
+              <p className="text-gold-300 font-display font-bold tracking-wider text-sm sm:text-base">{item.title}</p>
+              <p className="text-gray-400 text-[10px] sm:text-xs uppercase tracking-[0.15em]">{item.sub}</p>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* 2. Featured Categories */}
       <section className="py-24 bg-black border-t border-gold-400/10" id="featured-categories-section">
@@ -276,12 +292,12 @@ export default function HomeView({
             {/* Category 1: Men */}
             <div 
               onClick={() => onNavigate('men')}
-              className="group relative h-[380px] bg-[#0A0A0A] border border-gold-400/20 rounded-none overflow-hidden cursor-pointer shadow-2xl hover:border-gold-400/60 transition-all duration-300"
+              className="group relative h-[380px] bg-plum-900 border border-gold-400/20 rounded-none overflow-hidden cursor-pointer shadow-2xl hover:border-gold-400/60 transition-all duration-300"
               id="category-card-men"
             >
               <div className="absolute top-6 left-6 font-display text-6xl font-bold text-gold-400/10 z-20 select-none group-hover:text-gold-400/25 transition-all duration-500">01</div>
               <PerfumeImage 
-                src={products.find(p => p.id === 'white-oud')?.image || HERO_IMAGE}
+                src={products.find(p => p.id === 'majnu')?.image || HERO_IMAGE}
                 alt="Men's Perfume Collection"
                 fallbackTitle="Men's Collection"
                 className="w-full h-full object-cover opacity-60 group-hover:opacity-50 transition-all duration-700 ease-out group-hover:scale-105"
@@ -293,7 +309,7 @@ export default function HomeView({
                   Men's Collection
                 </h3>
                 <p className="text-gray-400 text-xs mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 leading-relaxed max-w-xs">
-                  Intense, deep, and royal scents like White Oud, Majnu, and Sultan.
+                  Intense, deep, and royal — Majnu, the scent of bold devotion.
                 </p>
                 <span className="mt-4 px-4 py-1.5 bg-gold-400 text-black text-[9px] font-bold tracking-widest uppercase rounded-none group-hover:bg-gold-300 transition-colors">
                   Explore
@@ -304,7 +320,7 @@ export default function HomeView({
             {/* Category 2: Women */}
             <div 
               onClick={() => onNavigate('women')}
-              className="group relative h-[380px] bg-[#0A0A0A] border border-gold-400/20 rounded-none overflow-hidden cursor-pointer shadow-2xl hover:border-gold-400/60 transition-all duration-300"
+              className="group relative h-[380px] bg-plum-900 border border-gold-400/20 rounded-none overflow-hidden cursor-pointer shadow-2xl hover:border-gold-400/60 transition-all duration-300"
               id="category-card-women"
             >
               <div className="absolute top-6 left-6 font-display text-6xl font-bold text-gold-400/10 z-20 select-none group-hover:text-gold-400/25 transition-all duration-500">02</div>
@@ -321,7 +337,7 @@ export default function HomeView({
                   Women's Collection
                 </h3>
                 <p className="text-gray-400 text-xs mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 leading-relaxed max-w-xs">
-                  Delicate floral and rich gourmand scents like Laila, Darshi, and Ishq.
+                  Delicate floral and rich romantic scents — Laila, made for her.
                 </p>
                 <span className="mt-4 px-4 py-1.5 bg-gold-400 text-black text-[9px] font-bold tracking-widest uppercase rounded-none group-hover:bg-gold-300 transition-colors">
                   Explore
@@ -332,7 +348,7 @@ export default function HomeView({
             {/* Category 3: Unisex */}
             <div 
               onClick={() => onNavigate('unisex')}
-              className="group relative h-[380px] bg-[#0A0A0A] border border-gold-400/20 rounded-none overflow-hidden cursor-pointer shadow-2xl hover:border-gold-400/60 transition-all duration-300"
+              className="group relative h-[380px] bg-plum-900 border border-gold-400/20 rounded-none overflow-hidden cursor-pointer shadow-2xl hover:border-gold-400/60 transition-all duration-300"
               id="category-card-unisex"
             >
               <div className="absolute top-6 left-6 font-display text-6xl font-bold text-gold-400/10 z-20 select-none group-hover:text-gold-400/25 transition-all duration-500">03</div>
@@ -492,7 +508,7 @@ export default function HomeView({
       </section>
 
       {/* 3. Featured Products */}
-      <section className="py-24 bg-[#050505] border-t border-gold-500/5" id="featured-products-section">
+      <section className="py-24 bg-plum-950 border-t border-gold-500/5" id="featured-products-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="flex flex-col sm:flex-row justify-between items-center mb-16 gap-4">
@@ -508,7 +524,7 @@ export default function HomeView({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {featuredProducts.map((product) => (
               <ProductCard
                 key={product.id}
@@ -524,6 +540,9 @@ export default function HomeView({
 
         </div>
       </section>
+
+      {/* Royal Films: product videos */}
+      <VideoShowcase />
 
       {/* 4. Why Choose Zarbadshah Perfumes */}
       <section className="py-24 bg-black border-t border-gold-400/10" id="why-choose-us-section">
@@ -542,7 +561,7 @@ export default function HomeView({
               return (
                 <div 
                   key={index}
-                  className="p-6 bg-[#0A0A0A] border border-gold-400/10 hover:border-gold-400/40 rounded-none transition-all duration-300 hover:bg-[#0F0F0F] group"
+                  className="p-6 bg-plum-900 border border-gold-400/10 hover:border-gold-400/40 rounded-none transition-all duration-300 hover:bg-plum-800 group"
                   id={`why-card-${index}`}
                 >
                   <div className="w-12 h-12 bg-gold-400/5 border border-gold-400/20 group-hover:border-gold-400/40 text-gold-400 rounded-none flex items-center justify-center mb-5 transition-colors">
@@ -563,7 +582,7 @@ export default function HomeView({
       </section>
 
       {/* 5. Customer Reviews (Testimonials) */}
-      <section className="py-24 bg-[#050505] border-t border-gold-400/10 overflow-hidden" id="customer-reviews-section">
+      <section className="py-24 bg-plum-950 border-t border-gold-400/10 overflow-hidden" id="customer-reviews-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-xl mx-auto mb-16 space-y-2">
@@ -576,7 +595,7 @@ export default function HomeView({
             {reviews.map((rev, index) => (
               <div 
                 key={index}
-                className="p-8 bg-[#0A0A0A] border border-gold-400/15 rounded-none shadow-2xl flex flex-col justify-between hover:border-gold-400/40 transition-colors duration-300"
+                className="p-8 bg-plum-900 border border-gold-400/15 rounded-none shadow-2xl flex flex-col justify-between hover:border-gold-400/40 transition-colors duration-300"
                 id={`testimonial-card-${index}`}
               >
                 <div>
@@ -621,7 +640,7 @@ export default function HomeView({
             {products.slice(0, 4).map((p, index) => (
               <div 
                 key={index} 
-                className="group relative aspect-square bg-[#0A0A0A] overflow-hidden rounded-none border border-gold-400/10 hover:border-gold-400/40 transition-all duration-300"
+                className="group relative aspect-square bg-plum-900 overflow-hidden rounded-none border border-gold-400/10 hover:border-gold-400/40 transition-all duration-300"
                 id={`ig-photo-item-${index}`}
               >
                 <PerfumeImage 
@@ -641,7 +660,7 @@ export default function HomeView({
       </section>
 
       {/* 7. Newsletter Subscription */}
-      <section className="py-24 bg-[#0A0A0A] border-t border-gold-400/10 relative overflow-hidden" id="newsletter-subscription-section">
+      <section className="py-24 bg-plum-900 border-t border-gold-400/10 relative overflow-hidden" id="newsletter-subscription-section">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.03)_0,transparent_100%)] pointer-events-none" />
         
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-6">
