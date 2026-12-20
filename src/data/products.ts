@@ -35,7 +35,7 @@ export const products: Product[] = [
     id: 'majnu',
     name: 'Majnu',
     collection: 'men',
-    price: 3450,
+    price: 2499,
     originalPrice: 4200,
     image: '/src/assets/images/perfume_majnu_1783495911302.jpg',
     shortDescription: 'A passionate, deep, smoky amber with rich undertones of raw leather and pink pepper.',
