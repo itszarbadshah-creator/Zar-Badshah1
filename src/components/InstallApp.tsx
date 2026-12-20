@@ -77,9 +77,11 @@ export default function InstallApp() {
           </p>
           {showIosHelp ? (
             <div className="text-[11px] text-gray-300 mt-2 space-y-1.5">
-              <p className="flex items-center gap-1.5"><Share className="w-3.5 h-3.5 text-gold-400" /> Neeche <strong>Share</strong> button dabayen</p>
-              <p className="flex items-center gap-1.5"><PlusSquare className="w-3.5 h-3.5 text-gold-400" /> <strong>Add to Home Screen</strong> chunen</p>
-              <p>App aap ki home screen par aa jayegi.</p>
+              <p className="text-gold-300 font-semibold">iPhone par is tarah hoga (ye steps Safari mein karen):</p>
+              <p className="flex items-center gap-1.5"><Share className="w-3.5 h-3.5 text-gold-400 shrink-0" /> 1. Screen ke neeche <strong>Share</strong> wala nishan dabayen</p>
+              <p className="flex items-center gap-1.5"><PlusSquare className="w-3.5 h-3.5 text-gold-400 shrink-0" /> 2. List ko neeche scroll kar ke <strong>Add to Home Screen</strong> dabayen</p>
+              <p>3. Upar <strong>Add</strong> dabayen — app home screen par aa jayegi.</p>
+              <p className="text-gray-500">Note: ye Safari browser mein hota hai. Agar aap WhatsApp ya Facebook ke andar se khol rahe hain to pehle Safari mein zarbadshah.com kholen.</p>
             </div>
           ) : (
             <button
