@@ -17,6 +17,7 @@ import PoliciesView from './components/PoliciesView';
 import CartView from './components/CartView';
 import CheckoutView from './components/CheckoutView';
 import OrderTrackingView from './components/OrderTrackingView';
+import ThankYouView from './components/ThankYouView';
 
 export default function App() {
   // Only live products are shown in the storefront; hidden ones are "coming soon"
@@ -98,6 +99,7 @@ export default function App() {
       case 'policies': return '#/policies';
       case 'wishlist': return '#/wishlist';
       case 'cart': return '#/cart';
+      case 'thank-you': return '#/thank-you';
       case 'checkout': return '#/checkout';
       case 'order-tracking': return '#/track-order';
       default: return '#/';
@@ -134,7 +136,8 @@ export default function App() {
       wishlist: 'wishlist',
       cart: 'cart',
       checkout: 'checkout',
-      'track-order': 'order-tracking'
+      'track-order': 'order-tracking',
+      'thank-you': 'thank-you'
     };
     setSelectedProductId(null);
     setSelectedCollection(null);
@@ -409,6 +412,13 @@ export default function App() {
           <OrderTrackingView
             initialOrderRef={trackingReference}
             savedOrderDetails={savedOrderDetails}
+          />
+        );
+      case 'thank-you':
+        return (
+          <ThankYouView
+            order={savedOrderDetails}
+            onNavigate={handleNavigate}
           />
         );
       default:

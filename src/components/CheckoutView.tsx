@@ -140,11 +140,12 @@ Please verify my order. Thank you!`;
     const slipUrl = `https://wa.me/923001211872?text=${encodeURIComponent(buildSlipMessage(orderDetails))}`;
     window.open(slipUrl, '_blank');
 
-    // 5. Show the success screen
+    // 5. Go to the Thank You page
     setTimeout(() => {
-      setCreatedOrder(orderDetails);
       setIsSubmitting(false);
       onSetOrderTrackingReference(orderRef, orderDetails);
+      onClearCart();
+      onNavigate('thank-you');
     }, 600);
   };
 
