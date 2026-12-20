@@ -1,5 +1,5 @@
 import { PageId } from '../types';
-import { Mail, Phone, MapPin, Instagram, Facebook, Youtube, ShieldCheck } from 'lucide-react';
+import { Mail, Phone, MapPin, Instagram, Facebook, Music2, ShieldCheck } from 'lucide-react';
 import Logo from './Logo';
 
 interface FooterProps {
@@ -44,14 +44,14 @@ export default function Footer({ onNavigate }: FooterProps) {
               The Scent of Royalty. We craft premium-quality, royal, and long-lasting fragrances designed to elevate your unique identity and personal presence.
             </p>
             <div className="flex space-x-3 pt-2">
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="p-2 bg-neutral-900/50 hover:bg-gold-500/10 border border-neutral-800 hover:border-gold-500/30 text-gray-400 hover:text-gold-400 rounded-full transition-all duration-300" aria-label="Zarbadshah on Instagram">
+              <a href="https://www.instagram.com/zarbadshah.1" target="_blank" rel="noopener noreferrer" className="p-2 bg-neutral-900/50 hover:bg-gold-500/10 border border-neutral-800 hover:border-gold-500/30 text-gray-400 hover:text-gold-400 rounded-full transition-all duration-300" aria-label="Zarbadshah on Instagram">
                 <Instagram className="w-4 h-4" />
               </a>
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="p-2 bg-neutral-900/50 hover:bg-gold-500/10 border border-neutral-800 hover:border-gold-500/30 text-gray-400 hover:text-gold-400 rounded-full transition-all duration-300" aria-label="Zarbadshah on Facebook">
+              <a href="https://www.facebook.com/profile.php?id=61565169016295" target="_blank" rel="noopener noreferrer" className="p-2 bg-neutral-900/50 hover:bg-gold-500/10 border border-neutral-800 hover:border-gold-500/30 text-gray-400 hover:text-gold-400 rounded-full transition-all duration-300" aria-label="Zarbadshah on Facebook">
                 <Facebook className="w-4 h-4" />
               </a>
-              <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="p-2 bg-neutral-900/50 hover:bg-gold-500/10 border border-neutral-800 hover:border-gold-500/30 text-gray-400 hover:text-gold-400 rounded-full transition-all duration-300" aria-label="Zarbadshah on Youtube">
-                <Youtube className="w-4 h-4" />
+              <a href="https://www.tiktok.com/@zarbadshah.0" target="_blank" rel="noopener noreferrer" className="p-2 bg-neutral-900/50 hover:bg-gold-500/10 border border-neutral-800 hover:border-gold-500/30 text-gray-400 hover:text-gold-400 rounded-full transition-all duration-300" aria-label="Zarbadshah on TikTok">
+                <Music2 className="w-4 h-4" />
               </a>
             </div>
           </div>

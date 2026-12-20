@@ -150,7 +150,7 @@ export default function HomeView({
       name: 'Dr. Amna Shah',
       location: 'Lahore',
       rating: 5,
-      text: 'Laila is a gorgeous romantic dream! smelles exactly like fresh dewy pink roses. And Darshi has that gorgeous rich caramel vanilla dry-down that smells highly premium. Excellent client support on WhatsApp!',
+      text: 'Laila is a gorgeous romantic dream! smells exactly like fresh dewy pink roses. And Darshi has that gorgeous rich caramel vanilla dry-down that smells highly premium. Excellent client support on WhatsApp!',
       product: 'Laila & Darshi'
     },
     {
@@ -631,7 +631,7 @@ export default function HomeView({
                   className="w-full h-full object-cover opacity-60 group-hover:opacity-50 transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                  <span className="text-gold-400 text-xs font-semibold tracking-widest font-display">@zarbadshah_perfumes ⚜</span>
+                  <span className="text-gold-400 text-xs font-semibold tracking-widest font-display">@zarbadshah.1 ⚜</span>
                 </div>
               </div>
             ))}

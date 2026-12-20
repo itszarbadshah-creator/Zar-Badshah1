@@ -108,6 +108,7 @@ export default function ProductCard({
           <div className="flex items-baseline justify-between">
             <span className="text-gold-400 font-semibold font-display text-base">
               {formatPKR(product.price)}
+              <span className="text-gray-500 text-[10px] font-mono ml-1.5">50ml</span>
             </span>
             {product.originalPrice > product.price && (
               <span className="text-gray-600 line-through text-xs font-mono ml-2">
