@@ -112,29 +112,26 @@ Please verify my order. Thank you!`;
       status: 'Order Received'
     };
 
-    // 2. Save the order in the backend (Netlify Forms -> Netlify dashboard)
-    const formBody = new URLSearchParams({
-      'form-name': 'zarbadshah-orders',
-      'order-id': orderDetails.orderId,
-      'customer-name': orderDetails.customerName,
-      'phone': orderDetails.phone,
-      'email': orderDetails.email || '',
-      'address': billingAddress,
-      'city': billingCity,
-      'items': orderDetails.items.map((i: any) => `${i.name} (${i.size}) x${i.quantity} - Rs. ${(i.price * i.quantity).toLocaleString()}`).join(' | '),
-      'subtotal': String(orderDetails.subtotal),
-      'discount': String(orderDetails.discount),
-      'total': String(orderDetails.total),
-      'payment-method': orderDetails.paymentMethod,
-      'date': orderDetails.date
-    }).toString();
-    // Backend record: Netlify Forms endpoint (works from any hosting)
-    fetch('https://zesty-longma-863d42.netlify.app/', {
+    // 2. Save the order in the backend (Cloudflare D1 via /api/order)
+    // Backend record: Cloudflare order API (D1 database)
+    fetch('/api/order', {
       method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: formBody
-    }).catch(() => { /* order still goes through WhatsApp */ });
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId: orderDetails.orderId,
+        customerName: orderDetails.customerName,
+        phone: orderDetails.phone,
+        email: orderDetails.email || '',
+        address: billingAddress,
+        city: billingCity,
+        items: orderDetails.items,
+        subtotal: orderDetails.subtotal,
+        discount: orderDetails.discount,
+        total: orderDetails.total,
+        paymentMethod: orderDetails.paymentMethod
+      })
+    }).catch(() => { /* WhatsApp slip still carries the order */ });
+
 
     // 3. Keep a copy on this device for order tracking
     try { localStorage.setItem('zarbadshah-last-order', JSON.stringify(orderDetails)); } catch { /* ignore */ }
