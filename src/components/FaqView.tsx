@@ -23,7 +23,7 @@ export default function FaqView() {
     {
       id: 'order-tracking',
       question: 'How do I track my active order?',
-      answer: 'Once your order is processed, we send a tracking reference and direct URL link to your email and phone number. You can also enter your order reference (e.g., ZP-1049) in our real-time Order Tracking Panel at any time to monitor dispatch status and estimated arrival times.'
+      answer: 'Order karte hi aap ko ZB-001 jaisa order number milta hai. Is website ke "Track Order" page par apna order number aur mobile number likhen — aap ko live status nazar aayega: Order Received, Confirmed, Dispatched ya Delivered. Dispatch 24 ghanton mein hota hai aur delivery 3–5 working days mein TCS/Leopards ke zariye hoti hai.'
     },
     {
       id: 'returns-exchanges',
@@ -33,7 +33,7 @@ export default function FaqView() {
     {
       id: 'authenticity',
       question: 'Are your fragrances authentic and safe for skin?',
-      answer: 'Absolutely. Zarbadshah Perfumes are formulated in-house using premium oils sourced directly from elite European fragrance hubs. Our concentrations are of Extrait de Parfum strength, using 100% cosmetic-grade, non-irritant, skin-safe solvents that comply with international safety regulations.'
+      answer: 'Zarbadshah perfumes high-concentration fragrance oils se bante hain aur cosmetic-grade ingredients istemal hote hain. Har jild mukhtalif hoti hai, is liye pehli dafa kalai par chhota sa patch test kar lein; agar jalan mehsoos ho to istemal band kar dein. 5ml Tester se pehle azmana sab se mehfooz tareeqa hai.'
     },
     {
       id: 'projection-longevity',

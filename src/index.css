@@ -182,3 +182,12 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #D4AF37;
 }
+
+/* Accessibility (checklist item 22): readable base text, 44px tap targets, stronger contrast */
+html { font-size: 16px; }
+body { font-size: 16px; line-height: 1.6; }
+button, a, select, input[type="checkbox"] { min-height: 44px; }
+button { min-width: 44px; }
+.text-gray-500 { color: #B79FC2 !important; }
+.text-gray-600 { color: #9A7FA8 !important; }
+img { background-color: #241019; }

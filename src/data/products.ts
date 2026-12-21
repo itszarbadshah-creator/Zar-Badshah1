@@ -20,17 +20,19 @@ export const products: Product[] = [
       base: ['Vanilla', 'Vetiver', 'Tonka Bean', 'Warm Amber']
     },
     sizes: ['50ml', '100ml'],
-    rating: 4.9,
-    reviewsCount: 148,
-    reviews: [
-      { id: 'rev1', author: 'Muhammad Ali', rating: 5, comment: 'Hands down the best oud fragrance in Pakistan! Highly long-lasting, easily stays 10+ hours on clothes. People kept asking me which brand this is.', date: 'June 15, 2026' },
-      { id: 'rev2', author: 'Bilal Khan', rating: 5, comment: 'Extremely elegant. It has a beautiful creamy woodiness. Zarbadshah packaging is so premium, feels like a luxury French bottle.', date: 'June 28, 2026' },
-      { id: 'rev3', author: 'Sarah J.', rating: 4, comment: 'Gifted this to my husband and he loved it! Very classy scent, not overpowering.', date: 'July 02, 2026' }
-    ],
+    rating: 0,
+    reviewsCount: 0,
+    reviews: [],
     isFeatured: true,
-    isBestSeller: true,
     intensity: 'Moderate',
-    longevity: '8-12 Hours'
+    longevity: '8-12 Hours',
+    bestFor: 'Anyone who loves clean, fresh, calming scents; daily wear for him and her',
+    notFor: 'Those who want a heavy, spicy or leathery evening fragrance',
+    occasion: 'Everyday, office, travel, gifting',
+    season: 'Spring & Summer (fresh all year)',
+    projection: 'Moderate — fresh and noticeable without being loud',
+    videoId: 'dream',
+    image100: '/images/products/dream-campaign.jpg'
   },
   {
     id: 'majnu',
@@ -47,15 +49,20 @@ export const products: Product[] = [
       base: ['Warm Amber', 'Cedarwood', 'Rich Musk', 'Vetiver']
     },
     sizes: ['50ml', '100ml'],
-    rating: 4.8,
-    reviewsCount: 96,
-    reviews: [
-      { id: 'm-rev1', author: 'Zain Ul Abideen', rating: 5, comment: 'This is pure passion in a bottle. Very unique leather and amber vibe. Lasts all night, perfect for winter nights and date nights.', date: 'May 12, 2026' },
-      { id: 'm-rev2', author: 'Ahmad Raza', rating: 5, comment: 'The pink pepper and leather combination is outstanding. True masterpiece at this price. Zarbadshah has won my trust.', date: 'June 10, 2026' }
-    ],
+    rating: 0,
+    reviewsCount: 0,
+    reviews: [],
     isFeatured: true,
+    isBestSeller: true,
     intensity: 'Intense',
-    longevity: '12+ Hours'
+    longevity: '12+ Hours',
+    bestFor: 'Bold, confident men; evening wear, dates and winter nights',
+    notFor: 'Those who prefer light, barely-there scents or hot summer days',
+    occasion: 'Evening, dinner, special occasions',
+    season: 'Autumn & Winter (evening in summer)',
+    projection: 'Strong for the first 2–3 hours, then a warm close trail',
+    videoId: 'crown-returns',
+    image100: '/images/products/majnu-campaign.jpg'
   },
   {
     id: 'sultan',
@@ -73,14 +80,10 @@ export const products: Product[] = [
       base: ['Agarwood (Oud)', 'Royal Amber', 'Patchouli', 'Tuscan Leather']
     },
     sizes: ['50ml', '100ml'],
-    rating: 4.9,
-    reviewsCount: 112,
-    reviews: [
-      { id: 's-rev1', author: 'Asim Butt', rating: 5, comment: 'Sultan makes me feel like a king. The saffron and agarwood blend is extremely luxurious. Very high quality projection!', date: 'April 25, 2026' },
-      { id: 's-rev2', author: 'Usman Ghani', rating: 5, comment: 'Super premium projection. It easily lasts 12+ hours and projects like crazy for the first 3 hours. Best blind buy.', date: 'May 19, 2026' }
-    ],
+    rating: 0,
+    reviewsCount: 0,
+    reviews: [],
     isFeatured: false,
-    isBestSeller: true,
     intensity: 'Intense',
     longevity: '12+ Hours'
   },
@@ -99,16 +102,19 @@ export const products: Product[] = [
       base: ['White Musk', 'Creamy Sandalwood', 'Amberwood']
     },
     sizes: ['50ml', '100ml'],
-    rating: 4.7,
-    reviewsCount: 84,
-    reviews: [
-      { id: 'l-rev1', author: 'Ayesha Malik', rating: 5, comment: 'So soft, feminine, and absolutely gorgeous! It smells exactly like fresh roses on a misty morning. Love the crystal packaging too!', date: 'June 01, 2026' },
-      { id: 'l-rev2', author: 'Mariam Baig', rating: 4, comment: 'Very pleasant and gentle. Perfect for daily office or college wear. I receive so many compliments.', date: 'June 20, 2026' }
-    ],
+    rating: 0,
+    reviewsCount: 0,
+    reviews: [],
     isFeatured: true,
-    isBestSeller: true,
     intensity: 'Subtle',
-    longevity: '6-8 Hours'
+    longevity: '6-8 Hours',
+    bestFor: 'Women who love soft floral elegance; office, college and daytime wear',
+    notFor: 'Those who want a heavy, room-filling evening scent',
+    occasion: 'Daytime, office, college, light gatherings',
+    season: 'Spring & Summer (all year for daytime)',
+    projection: 'Soft and close — noticed within arm’s length',
+    videoId: 'laila',
+    image100: '/images/products/laila-campaign.jpg'
   },
   {
     id: 'darshi',
@@ -126,12 +132,9 @@ export const products: Product[] = [
       base: ['Siam Benzoin', 'Golden Musk', 'Sandalwood']
     },
     sizes: ['50ml', '100ml'],
-    rating: 4.9,
-    reviewsCount: 67,
-    reviews: [
-      { id: 'd-rev1', author: 'Nida Fatima', rating: 5, comment: 'If you love sweet, vanilla-caramel fragrances, Darshi is an absolute must-have! It smells so rich, edible, and high-end.', date: 'May 30, 2026' },
-      { id: 'd-rev2', author: 'Zainab Bibi', rating: 5, comment: 'Stunning gourmand. The caramel dry-down is incredibly smooth and sweet but extremely classy.', date: 'June 18, 2026' }
-    ],
+    rating: 0,
+    reviewsCount: 0,
+    reviews: [],
     isFeatured: false,
     intensity: 'Moderate',
     longevity: '8-12 Hours'
@@ -152,14 +155,10 @@ export const products: Product[] = [
       base: ['Amberwood', 'Madagascar Vanilla', 'Precious Benzoin', 'Oud Wood']
     },
     sizes: ['50ml', '100ml'],
-    rating: 4.9,
-    reviewsCount: 118,
-    reviews: [
-      { id: 'i-rev1', author: 'Kiran Shah', rating: 5, comment: 'This is hands-down the most luxurious perfume I have ever purchased. Smells extremely royal. Projects across the entire room!', date: 'July 01, 2026' },
-      { id: 'i-rev2', author: 'Aiman Khan', rating: 5, comment: 'Deep, mysterious, and so beautiful. The rose and saffron combination makes it project like international brands.', date: 'July 04, 2026' }
-    ],
+    rating: 0,
+    reviewsCount: 0,
+    reviews: [],
     isFeatured: true,
-    isBestSeller: true,
     intensity: 'Intense',
     longevity: '12+ Hours'
   },
@@ -178,16 +177,19 @@ export const products: Product[] = [
       base: ['Driftwood', 'Virginia Cedarwood', 'Clean Musk']
     },
     sizes: ['50ml', '100ml'],
-    rating: 4.8,
-    reviewsCount: 132,
-    reviews: [
-      { id: 'dr-rev1', author: 'Haris Qureshi', rating: 5, comment: 'So fresh, clean, and celestial! This is my absolute favorite signature scent. It works beautifully in hot summer weather as well as air-conditioned office spaces.', date: 'June 14, 2026' },
-      { id: 'dr-rev2', author: 'Saba Sheikh', rating: 5, comment: 'Very clean, classy, and soothing. Both my brother and I use it, truly unisex! Stays fresh for hours.', date: 'June 25, 2026' }
-    ],
+    rating: 0,
+    reviewsCount: 0,
+    reviews: [],
     isFeatured: true,
-    isBestSeller: true,
     intensity: 'Moderate',
-    longevity: '8-12 Hours'
+    longevity: '8-12 Hours',
+    bestFor: 'Anyone who loves clean, fresh, calming scents; daily wear for him and her',
+    notFor: 'Those who want a heavy, spicy or leathery evening fragrance',
+    occasion: 'Everyday, office, travel, gifting',
+    season: 'Spring & Summer (fresh all year)',
+    projection: 'Moderate — fresh and noticeable without being loud',
+    videoId: 'dream',
+    image100: '/images/products/dream-campaign.jpg'
   },
   {
     id: 'royal-trio-combo',
@@ -203,51 +205,73 @@ export const products: Product[] = [
       heart: ['Majnu — Dark Rose', 'Laila — White Musk', 'Dream — Lavender'],
       base: ['Majnu — Amber & Leather', 'Laila — Soft Musk', 'Dream — Cedarwood']
     },
-    sizes: ['3 x 50ml'],
-    rating: 4.9,
+    sizes: ['3 × 50ml'],
+    rating: 0,
     reviewsCount: 0,
     reviews: [],
     isFeatured: true,
-    isBestSeller: true,
     intensity: 'Intense',
-    longevity: '12+ Hours'
+    longevity: '12+ Hours',
+    bestFor: 'Gifting, families, and anyone who wants a scent for every mood',
+    notFor: 'Those who only ever wear one single fragrance',
+    occasion: 'Gifting, Eid, weddings, everyday rotation',
+    season: 'All year — one scent for every season',
+    projection: 'Varies by scent: Majnu strong, Laila soft, Dream moderate',
+    videoId: 'three-scents'
   },
   {
-    id: 'izhaar',
-    name: 'Izhaar',
-    isHidden: true,
+    id: 'tester-5ml',
+    name: '5ml Tester',
     collection: 'unisex',
-    price: 3950,
-    originalPrice: 4900,
-    image: '/src/assets/images/perfume_izhaar_1783498426271.jpg',
-    shortDescription: 'Zarbadshah presents Izhaar: Unspoken Emotions. An intimate, deep, and utterly seductive blend of spices, precious saffron, black rose, and intense amberwood.',
-    description: 'Izhaar is an exploration of deep emotions, unspoken thoughts, and intense romantic devotion. It opens with an intimate burst of warm cardamom, pink pepper, and wild bergamot. The heart unfolds a majestic blend of dark red roses, saffron, and rich night jasmine, leading into a highly sensual and lingering base of precious amberwood, warm musk, patchouli, and sandalwood. Truly a captivating scent that expresses what words cannot.',
+    price: 499,
+    originalPrice: 499,
+    image: '/images/products/dream.jpg',
+    shortDescription: 'Try before you commit — a 5ml tester of Majnu, Laila or Dream.',
+    description: 'Not sure which royal scent is yours? Start with a 5ml tester. Choose Majnu, Laila or Dream, live with it for a few days, then come back for the full bottle with confidence. The tester price is adjusted when you order the full 50ml bottle within 30 days — mention your tester order on WhatsApp.',
     notes: {
-      top: ['Cardamom', 'Pink Pepper', 'Bergamot'],
-      heart: ['Dark Roses', 'Saffron', 'Night Jasmine'],
-      base: ['Precious Amberwood', 'Golden Musk', 'Sandalwood', 'Patchouli']
+      top: ['Your choice of scent'],
+      heart: ['5ml spray tester'],
+      base: ['Full-bottle price adjustment within 30 days']
     },
-    sizes: ['50ml', '100ml'],
-    rating: 4.9,
-    reviewsCount: 74,
-    reviews: [
-      { id: 'iz-rev1', author: 'Kashif Ali', rating: 5, comment: 'Simply majestic. This has replaced my daily wear. The amberwood and saffron dry down is out of this world!', date: 'July 05, 2026' },
-      { id: 'iz-rev2', author: 'Sonia Mirza', rating: 5, comment: 'Such a mysterious and sensual scent. Gifted it to my brother and we both love it! Definitely unisex and lasts 12+ hours.', date: 'July 07, 2026' }
-    ],
-    isFeatured: true,
-    isBestSeller: true,
-    intensity: 'Intense',
-    longevity: '12+ Hours'
+    sizes: ['Majnu 5ml', 'Laila 5ml', 'Dream 5ml'],
+    rating: 0,
+    reviewsCount: 0,
+    reviews: [],
+    isFeatured: false,
+    intensity: 'Moderate',
+    longevity: '8-12 Hours',
+    bestFor: 'First-time buyers who want to try a scent on skin first',
+    notFor: 'Those who already know their favourite — go straight for 50ml',
+    occasion: 'Trying, travel, handbag',
+    season: 'All year',
+    projection: 'Same as the full bottle'
   }
 ];
 
-// Coupon discount data
-export const coupons = [
-  { code: 'ZARBADSHAH10', discountPercent: 10, minPurchase: 0, description: '10% OFF on all items' },
-  { code: 'ROYAL20', discountPercent: 20, minPurchase: 10000, description: '20% OFF on orders above Rs. 10,000' },
-  { code: 'WELCOME5', discountPercent: 5, minPurchase: 0, description: '5% OFF on your first order' }
-];
+// Coupon codes are validated on the server (see /api/coupon) so no codes are published here.
+export const coupons: { code: string; discountPercent: number; minPurchase: number; description: string }[] = [];
+
+// One delivery message used across the whole website (checklist item 8)
+export const DELIVERY_TEXT = 'Free delivery across Pakistan · Dispatch within 24 hours · Delivery in 3–5 working days via TCS/Leopards · Track your order on this website';
+export const SALE_END_DATE = '31 December 2026';
+export const GIFT_WRAP_FEE = 250;
+
+// Whole-rupee pricing (checklist item 2): 100ml = 50ml price + 60%, rounded to the nearest rupee.
+export const priceForSize = (product: Product, size: string): number => {
+  if (size === '100ml') return Math.round(product.price * 1.6);
+  return product.price;
+};
+export const originalPriceForSize = (product: Product, size: string): number => {
+  if (size === '100ml') return Math.round(product.originalPrice * 1.6);
+  return product.originalPrice;
+};
+// Per-ml saving of 100ml vs two 50ml bottles, in whole rupees
+export const perMlSaving = (product: Product): number => {
+  const two50 = product.price * 2;
+  const one100 = priceForSize(product, '100ml');
+  return Math.max(0, two50 - one100);
+};
 
 export const formatPKR = (amount: number): string => {
-  return 'Rs. ' + amount.toLocaleString('en-PK');
+  return 'Rs. ' + Math.round(amount).toLocaleString('en-PK');
 };

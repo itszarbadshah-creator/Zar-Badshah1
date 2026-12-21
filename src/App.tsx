@@ -19,6 +19,12 @@ import CheckoutView from './components/CheckoutView';
 import OrderTrackingView from './components/OrderTrackingView';
 import ThankYouView from './components/ThankYouView';
 import AdminOrdersView from './components/AdminOrdersView';
+import NotFoundView from './components/NotFoundView';
+import WishlistView from './components/WishlistView';
+import ScentFinderView from './components/ScentFinderView';
+import GuidesView from './components/GuidesView';
+import GuideDetailView from './components/GuideDetailView';
+import { trackPageView } from './analytics';
 
 export default function App() {
   // Only live products are shown in the storefront; hidden ones are "coming soon"
@@ -38,6 +44,7 @@ export default function App() {
   
   // Checkout & Coupon context state
   const [appliedCouponCode, setAppliedCouponCode] = useState<string | null>(null);
+  const [giftWrap, setGiftWrap] = useState<boolean>(false);
   const [discountAmount, setDiscountAmount] = useState<number>(0);
   
   // Order tracking persistence state
@@ -86,31 +93,36 @@ export default function App() {
     localStorage.setItem('zarbadshah_wishlist', JSON.stringify(updatedWish));
   };
 
-  // Hash routing: every page and product gets a shareable link (e.g. #/product/majnu)
-  const pageToHash = (page: PageId): string => {
+  // Clean URL routing (checklist item 26): /product/majnu, /cart, /checkout ...
+  const [guideSlug, setGuideSlug] = useState<string | null>(null);
+  const pageToPath = (page: PageId): string => {
     switch (page) {
-      case 'home': return '#/';
-      case 'shop': return '#/shop';
-      case 'men': return '#/shop/men';
-      case 'women': return '#/shop/women';
-      case 'unisex': return '#/shop/unisex';
-      case 'about': return '#/about';
-      case 'contact': return '#/contact';
-      case 'faqs': return '#/faqs';
-      case 'policies': return '#/policies';
-      case 'wishlist': return '#/wishlist';
-      case 'cart': return '#/cart';
-      case 'thank-you': return '#/thank-you';
-      case 'admin-orders': return '#/admin-orders';
-      case 'checkout': return '#/checkout';
-      case 'order-tracking': return '#/track-order';
-      default: return '#/';
+      case 'home': return '/';
+      case 'shop': return '/shop';
+      case 'men': return '/shop/men';
+      case 'women': return '/shop/women';
+      case 'unisex': return '/shop/unisex';
+      case 'about': return '/about';
+      case 'contact': return '/contact';
+      case 'faqs': return '/faqs';
+      case 'policies': return '/policies';
+      case 'wishlist': return '/wishlist';
+      case 'cart': return '/cart';
+      case 'thank-you': return '/thank-you';
+      case 'admin-orders': return '/admin-orders';
+      case 'checkout': return '/checkout';
+      case 'order-tracking': return '/track-order';
+      case 'scent-finder': return '/scent-finder';
+      case 'guides': return '/guides';
+      default: return '/';
     }
   };
 
-  const applyHashRoute = () => {
-    const hash = window.location.hash.replace(/^#\/?/, '');
-    const [segment, param] = hash.split('/');
+  const applyPathRoute = () => {
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    const parts = path.split('/').filter(Boolean);
+    const [segment, param] = parts;
+    setGuideSlug(null);
     if (segment === 'product' && param) {
       const match = visibleProducts.find(p => p.id === param);
       if (match) {
@@ -118,12 +130,22 @@ export default function App() {
         setActivePage('product-detail');
         return;
       }
+      setActivePage('not-found');
+      return;
+    }
+    if (segment === 'guides' && param) {
+      setGuideSlug(param);
+      setActivePage('guide-detail');
+      return;
     }
     if (segment === 'shop') {
       if (param === 'men' || param === 'women' || param === 'unisex') {
         setSelectedCollection(param);
-      } else {
+      } else if (!param) {
         setSelectedCollection(null);
+      } else {
+        setActivePage('not-found');
+        return;
       }
       setSelectedProductId(null);
       setActivePage('shop');
@@ -140,19 +162,55 @@ export default function App() {
       checkout: 'checkout',
       'track-order': 'order-tracking',
       'thank-you': 'thank-you',
-      'admin-orders': 'admin-orders'
+      'admin-orders': 'admin-orders',
+      'scent-finder': 'scent-finder',
+      guides: 'guides'
     };
-    setSelectedProductId(null);
-    setSelectedCollection(null);
-    setActivePage(pageMap[segment] || 'home');
+    if (segment === undefined || pageMap[segment]) {
+      setSelectedProductId(null);
+      setSelectedCollection(null);
+      setActivePage(pageMap[segment || '']);
+    } else {
+      setActivePage('not-found');
+    }
   };
 
   useEffect(() => {
-    applyHashRoute();
-    window.addEventListener('hashchange', applyHashRoute);
-    return () => window.removeEventListener('hashchange', applyHashRoute);
+    // Legacy hash links (#/product/majnu) redirect to clean URLs
+    if (window.location.hash.startsWith('#/')) {
+      const clean = window.location.hash.replace(/^#/, '');
+      window.history.replaceState(null, '', clean === '/' ? '/' : clean);
+    }
+    applyPathRoute();
+    window.addEventListener('popstate', applyPathRoute);
+    return () => window.removeEventListener('popstate', applyPathRoute);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Page titles + analytics on route change
+  useEffect(() => {
+    const titles: Partial<Record<PageId, string>> = {
+      home: 'Zarbadshah Perfumes | Royal Luxury Fragrances',
+      shop: 'Shop Perfumes | Zarbadshah',
+      about: 'About Us | Zarbadshah',
+      contact: 'Contact | Zarbadshah',
+      faqs: 'FAQs | Zarbadshah',
+      policies: 'Shipping, Returns & Privacy | Zarbadshah',
+      cart: 'Your Cart | Zarbadshah',
+      checkout: 'Checkout | Zarbadshah',
+      wishlist: 'Wishlist | Zarbadshah',
+      'order-tracking': 'Track Your Order | Zarbadshah',
+      'scent-finder': 'Scent Finder Quiz | Zarbadshah',
+      guides: 'Perfume Guides | Zarbadshah',
+      'not-found': 'Page Not Found | Zarbadshah'
+    };
+    const prod = visibleProducts.find(p => p.id === selectedProductId);
+    document.title = activePage === 'product-detail' && prod
+      ? `${prod.name} Perfume — ${prod.sizes[0]} | Zarbadshah`
+      : (titles[activePage] || 'Zarbadshah Perfumes');
+    trackPageView(window.location.pathname);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activePage, selectedProductId, guideSlug]);
 
   // Always start a new page from the top
   useEffect(() => {
@@ -161,9 +219,9 @@ export default function App() {
 
   // Navigating routing helper
   const handleNavigate = (page: PageId) => {
-    const targetHash = pageToHash(page);
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
+    const targetPath = pageToPath(page);
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
     }
     // Reset secondary filters unless clicking collection links
     if (page === 'men' || page === 'women' || page === 'unisex') {
@@ -181,14 +239,20 @@ export default function App() {
   // Handling click on a specific product
   const handleSelectProduct = (productId: string) => {
     if (productId) {
-      window.location.hash = `#/product/${productId}`;
+      window.history.pushState(null, '', `/product/${productId}`);
       setSelectedProductId(productId);
       setActivePage('product-detail');
     } else {
-      window.location.hash = '#/shop';
+      window.history.pushState(null, '', '/shop');
       setSelectedProductId(null);
       setActivePage('shop');
     }
+  };
+
+  const handleOpenGuide = (slug: string) => {
+    window.history.pushState(null, '', `/guides/${slug}`);
+    setGuideSlug(slug);
+    setActivePage('guide-detail');
   };
 
   // Wishlist actions
@@ -232,6 +296,7 @@ export default function App() {
     });
 
     // Navigate to Cart immediately to review purchase
+    window.history.pushState(null, '', '/cart');
     setActivePage('cart');
   };
 
@@ -257,6 +322,7 @@ export default function App() {
     });
 
     // Navigate directly to checkout
+    window.history.pushState(null, '', '/checkout');
     setActivePage('checkout');
   };
 
@@ -299,6 +365,7 @@ export default function App() {
   const handleCheckoutTrigger = (couponCode: string | null, discountVal: number) => {
     setAppliedCouponCode(couponCode);
     setDiscountAmount(discountVal);
+    window.history.pushState(null, '', '/checkout');
     setActivePage('checkout');
   };
 
@@ -323,6 +390,7 @@ export default function App() {
   const handleNavbarSearch = (query: string) => {
     setSearchQuery(query);
     setSelectedCollection(null);
+    window.history.pushState(null, '', '/shop');
     setActivePage('shop');
   };
 
@@ -385,6 +453,15 @@ export default function App() {
       case 'policies':
         return <PoliciesView onNavigate={handleNavigate} />;
       case 'wishlist':
+        return (
+          <WishlistView
+            wishlistItems={wishlistItems}
+            onRemoveFromWishlist={handleRemoveFromWishlist}
+            onAddToCart={handleAddToCart}
+            onNavigate={handleNavigate}
+            onSelectProduct={handleSelectProduct}
+          />
+        );
       case 'cart':
         return (
           <CartView
@@ -397,6 +474,8 @@ export default function App() {
             onNavigate={handleNavigate}
             onSelectProduct={handleSelectProduct}
             onCheckoutTrigger={handleCheckoutTrigger}
+            giftWrap={giftWrap}
+            onGiftWrapChange={setGiftWrap}
           />
         );
       case 'checkout':
@@ -405,6 +484,7 @@ export default function App() {
             cartItems={cartItems}
             appliedCouponCode={appliedCouponCode}
             discountAmount={discountAmount}
+            giftWrap={giftWrap}
             onClearCart={handleClearCart}
             onNavigate={handleNavigate}
             onSetOrderTrackingReference={handleSetOrderTrackingReference}
@@ -426,18 +506,16 @@ export default function App() {
         );
       case 'admin-orders':
         return <AdminOrdersView />;
+      case 'scent-finder':
+        return <ScentFinderView products={visibleProducts} onSelectProduct={handleSelectProduct} />;
+      case 'guides':
+        return <GuidesView onOpenGuide={handleOpenGuide} />;
+      case 'guide-detail':
+        return <GuideDetailView slug={guideSlug || ''} onNavigate={handleNavigate} onSelectProduct={handleSelectProduct} onOpenGuide={handleOpenGuide} />;
+      case 'not-found':
+        return <NotFoundView onNavigate={handleNavigate} />;
       default:
-        return (
-          <HomeView
-            products={visibleProducts}
-            wishlistIds={wishlistIds}
-            onToggleWishlist={handleToggleWishlist}
-            onAddToCart={(prod, sz, ev) => handleAddToCart(prod, sz, 1, ev)}
-            onBuyNow={handleBuyNow}
-            onNavigate={handleNavigate}
-            onSelectProduct={handleSelectProduct}
-          />
-        );
+        return <NotFoundView onNavigate={handleNavigate} />;
     }
   };
 
@@ -453,6 +531,7 @@ export default function App() {
         cartCount={totalCartCount}
         wishlistCount={wishlistIds.length}
         onSearch={handleNavbarSearch}
+        onSelectProduct={handleSelectProduct}
       />
 
       {/* Main Screen Content with micro fade animations on route shifts */}

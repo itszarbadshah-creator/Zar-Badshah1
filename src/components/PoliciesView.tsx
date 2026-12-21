@@ -1,4 +1,5 @@
 import React from 'react';
+import { DELIVERY_TEXT } from '../data/products';
 import { motion } from 'motion/react';
 import { ShieldCheck, Truck, RotateCcw, MessageSquare } from 'lucide-react';
 import { PageId } from '../types';
@@ -13,10 +14,11 @@ const sections = [
     icon: Truck,
     title: 'Shipping Policy',
     paragraphs: [
+      'Delivery is FREE across Pakistan on every order — no minimum purchase.',
       'Orders are dispatched within 24 hours in secure, premium bubble-wrapped boxes to prevent damage.',
-      'Delivery typically takes 2 to 3 working days for major cities such as Lahore, Karachi, Islamabad and Rawalpindi, and 3 to 5 working days for other towns and remote regions across Pakistan.',
-      'All parcels are sent through trusted courier partners (TCS and Leopards) and are fully tracked. Your tracking ID is shared with you on WhatsApp and SMS once your order is dispatched.',
-      'Payment options include Cash on Delivery and EasyPaisa (0344-1211053).'
+      'Delivery takes 3–5 working days across Pakistan via TCS/Leopards. Major cities (Lahore, Karachi, Islamabad, Rawalpindi) usually receive parcels at the faster end of this range.',
+      'Track your order anytime on this website: open the Track Order page and enter your order number (for example ZB-001) with your mobile number to see live status — Order Received, Confirmed, Dispatched or Delivered.',
+      'Payment options: Cash on Delivery (pay the courier in cash when your parcel arrives) and EasyPaisa (0344-1211053, title: Zarbadshah Perfumes).'
     ]
   },
   {
@@ -27,7 +29,7 @@ const sections = [
       'We offer a hassle-free 7-day exchange policy. If you receive a damaged bottle, or if the scent does not match your expectations, you can return it to our warehouse for exchange.',
       'To be eligible for exchange, the bottle must be at least 95% full and in its original premium box.',
       'To start an exchange, message us on WhatsApp at +92 300 1211872 with your order ID and our team will guide you through the process.',
-      'Testers are available at our Balakot outlet (Ahsaniya Cash & Carry Balakot) and can be requested via WhatsApp.'
+      '5ml Testers (Rs. 499) can be ordered on this website, and testers are also available at our Balakot outlet (Ahsaniya Cash & Carry Balakot).'
     ]
   },
   {

@@ -5,6 +5,7 @@ import { HERO_IMAGE, formatPKR, coupons } from '../data/products';
 import { downloadHtmlCatalog } from '../utils/htmlExporter';
 import ProductCard from './ProductCard';
 import PerfumeImage from './PerfumeImage';
+import { API_BASE } from '../api';
 import Logo from './Logo';
 import VideoShowcase from './VideoShowcase';
 import { motion } from 'motion/react';
@@ -87,12 +88,12 @@ export default function HomeView({
   const whyChooseUs = [
     {
       title: 'Long Lasting Fragrance',
-      description: 'Crafted with premium high-concentration fragrance oils that linger beautifully on clothes for up to 12+ hours.',
+      description: 'High-concentration fragrance oils with honest lasting: Majnu 12+ hours, Dream 8–12 hours, Laila 6–8 hours.',
       icon: Sparkles
     },
     {
       title: 'Premium Quality',
-      description: 'Ingredients sourced directly from elite perfume houses, bottled in thick custom glass containers.',
+      description: 'Carefully blended fragrance oils in premium glass bottles with royal packaging.',
       icon: Award
     },
     {
@@ -117,38 +118,47 @@ export default function HomeView({
     }
   ];
 
-  // Elegant Testimonials
+  // Royal Promise cards replace unverified testimonials (checklist items 19-20);
+  // real customer reviews appear on product pages through the verified review system.
   const reviews = [
     {
-      name: 'Major Daniyal Rizwan',
-      location: 'Rawalpindi',
+      name: 'Verified Reviews',
+      location: 'Har product page par',
       rating: 5,
-      text: 'I ordered Majnu. To be honest, I was skeptical at first, but the formulation is top-notch. Majnu has a magnificent royal projection. Lasts easily throughout my long duty days.',
-      product: 'Majnu'
+      text: 'Sirf asal kharidar review de sakte hain — order number aur mobile number se tasdeeq ke baad review "Verified Buyer" badge ke saath lagta hai. Koi banaya hua review nahi.',
+      product: 'Sachha Bharosa'
     },
     {
-      name: 'Dr. Amna Shah',
-      location: 'Lahore',
+      name: '7-Day Exchange',
+      location: 'Poore Pakistan mein',
       rating: 5,
-      text: 'Laila is a gorgeous romantic dream! smells exactly like fresh dewy pink roses. And Dream has that gorgeous soft, premium dry-down. Excellent client support on WhatsApp!',
-      product: 'Laila & Dream'
+      text: 'Agar khushbu pasand na aaye to 7 din ke andar exchange kar sakte hain — bas bottle kam az kam 95% bhari ho. Koi sawal jawab nahi, shahi waada.',
+      product: 'Royal Promise'
     },
     {
-      name: 'Zaryab Choudhry',
-      location: 'Karachi',
+      name: 'Cash on Delivery',
+      location: 'Darwaze par adaigi',
       rating: 5,
-      text: 'Dream is the cleanest unisex scent ever! Very refreshing sea salt and woody sage. I wear it daily to the gym and hospital. Packing is top-level. Highly recommended brand in Pakistan!',
-      product: 'Dream (Unisex)'
+      text: 'Pehle perfume apne haath mein lein, phir cash dein. EasyPaisa bhi dastiyab hai. Order is website par track bhi kar sakte hain — ZB number ke saath.',
+      product: 'Mehfooz Kharidari'
     }
   ];
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
+  const [newsletterCode, setNewsletterCode] = useState('');
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newsletterEmail.trim()) {
-      setNewsletterSuccess(true);
-      setNewsletterEmail('');
-      setTimeout(() => setNewsletterSuccess(false), 5000);
-    }
+    if (!newsletterEmail.trim()) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/newsletter`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: newsletterEmail.trim() })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (d.ok) setNewsletterCode(d.code || 'WELCOME10');
+    } catch { /* still show thanks */ }
+    setNewsletterSuccess(true);
+    setNewsletterEmail('');
   };
 
   return (
@@ -199,51 +209,36 @@ export default function HomeView({
 
               <div className="royal-divider w-56" />
               
-              <p className="text-gray-300 text-sm sm:text-base md:text-lg leading-relaxed max-w-lg font-sans">
-                Premium long-lasting fragrances crafted for every personality. Elevate your presence with royal formulations that stay with you all day.
+              <p className="text-gray-200 text-base sm:text-lg leading-relaxed max-w-lg font-sans">
+                Majnu, Laila aur Dream — Pakistan ki shahi khushbuen, har mizaj ke liye. Sachhi lasting: Majnu 12+ ghante, Dream 8–12 ghante, Laila 6–8 ghante.
               </p>
 
-              <div className="flex flex-wrap gap-4 pt-4">
+              <div className="flex flex-wrap items-center gap-4 pt-4">
                 <button
                   onClick={() => onNavigate('shop')}
-                  className="px-8 py-3.5 bg-gold-400 hover:bg-gold-300 text-black text-xs font-bold uppercase tracking-[0.2em] rounded-none transition-all duration-300 hover:shadow-[0_0_20px_rgba(212,175,55,0.4)] hover:scale-[1.02] cursor-pointer flex items-center gap-2"
+                  className="px-8 py-4 min-h-[44px] bg-gold-400 hover:bg-gold-300 text-black text-sm font-bold uppercase tracking-[0.15em] transition-all duration-300 hover:shadow-[0_0_24px_rgba(212,175,55,0.5)] cursor-pointer flex items-center gap-2"
                   id="hero-shop-now-btn"
                 >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>Shop Now</span>
+                  <ShoppingBag className="w-5 h-5" />
+                  <span>Rs. 2,199 se Shuru — COD Available</span>
                 </button>
-                
                 <button
-                  onClick={() => {
-                    const target = document.getElementById('featured-categories-section');
-                    if (target) target.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="px-6 py-3.5 bg-transparent hover:bg-white/5 text-gold-400 hover:text-white border border-gold-400/40 hover:border-white rounded-none text-xs font-bold uppercase tracking-[0.2em] transition-all duration-300 cursor-pointer"
-                  id="hero-explore-btn"
+                  onClick={() => onNavigate('scent-finder')}
+                  className="px-6 py-4 min-h-[44px] bg-transparent hover:bg-white/5 text-gold-300 border border-gold-400/50 text-sm font-bold uppercase tracking-[0.15em] transition-all duration-300 cursor-pointer"
+                  id="hero-scent-finder-btn"
                 >
-                  Explore Collection
+                  Scent Finder Quiz
                 </button>
-
-                <button
-                  onClick={() => downloadHtmlCatalog(products, coupons)}
-                  className="px-6 py-3.5 bg-gold-400/10 hover:bg-gold-400 hover:text-black text-gold-300 border border-gold-400/30 hover:border-gold-400 rounded-none text-xs font-bold uppercase tracking-[0.15em] transition-all duration-300 cursor-pointer flex items-center gap-2"
-                  id="hero-download-catalog-btn"
+                <a
+                  href="https://wa.me/923001211872?text=Assalamualaikum%20Zarbadshah%2C%20I%20want%20to%20order%20a%20perfume."
+                  target="_blank" rel="noopener noreferrer"
+                  className="text-emerald-300 hover:text-emerald-200 text-sm font-bold uppercase tracking-[0.15em] underline underline-offset-4 min-h-[44px] inline-flex items-center"
+                  id="hero-whatsapp-btn"
                 >
-                  <Download className="w-4 h-4 animate-bounce" />
-                  <span>Download Catalog</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    const target = document.getElementById('royal-films-section');
-                    if (target) target.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="px-6 py-3.5 bg-transparent hover:bg-gold-400/10 text-gold-300 border border-gold-400/30 rounded-none text-xs font-bold uppercase tracking-[0.15em] transition-all duration-300 cursor-pointer flex items-center gap-2"
-                  id="hero-watch-films-btn"
-                >
-                  <span>▶ Watch Royal Films</span>
-                </button>
+                  WhatsApp par Order Karen
+                </a>
               </div>
+              <p className="text-gray-300 text-sm">Free delivery across Pakistan · Dispatch in 24 hours · 7-day exchange</p>
 
             </motion.div>
 
@@ -265,7 +260,7 @@ export default function HomeView({
       <div className="bg-plum-950 border-b border-gold-400/10" id="hero-trust-strip">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 lg:grid-cols-4 gap-4 text-center">
           {[
-            { title: '12+ Hours', sub: 'Long-Lasting Sillage' },
+            { title: 'Long-Lasting', sub: 'Majnu 12+ · Dream 8–12 · Laila 6–8 hrs' },
             { title: 'COD Available', sub: 'Cash on Delivery · EasyPaisa' },
             { title: '3–5 Days', sub: 'Tracked Delivery in Pakistan' },
             { title: '7-Day Exchange', sub: 'Hassle-Free Royal Promise' }
@@ -278,6 +273,7 @@ export default function HomeView({
         </div>
       </div>
 
+      {/* 3. Featured Products */}
       {/* 2. Featured Categories */}
       <section className="py-24 bg-black border-t border-gold-400/10" id="featured-categories-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -507,7 +503,6 @@ export default function HomeView({
         </div>
       </section>
 
-      {/* 3. Featured Products */}
       <section className="py-24 bg-plum-950 border-t border-gold-500/5" id="featured-products-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
@@ -581,13 +576,13 @@ export default function HomeView({
         </div>
       </section>
 
-      {/* 5. Customer Reviews (Testimonials) */}
-      <section className="py-24 bg-plum-950 border-t border-gold-400/10 overflow-hidden" id="customer-reviews-section">
+      {/* 5. Royal Promise (verified trust) */}
+      <section className="py-24 bg-plum-950 border-t border-gold-400/10 overflow-hidden" id="royal-promise-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-xl mx-auto mb-16 space-y-2">
             <span className="text-[10px] text-gold-400 font-bold uppercase tracking-[0.35em] block">HEARD FROM OUR CLIENTS</span>
-            <h2 className="text-3xl font-display text-white font-bold tracking-wider">Royal Endorsements</h2>
+            <h2 className="text-3xl font-display text-white font-bold tracking-wider">The Royal Promise</h2>
             <div className="w-12 h-[1px] bg-gold-400 mx-auto mt-4" />
           </div>
 
@@ -612,10 +607,10 @@ export default function HomeView({
                 <div className="mt-8 pt-4 border-t border-gold-400/10 flex justify-between items-center">
                   <div>
                     <h4 className="text-white text-xs font-bold uppercase tracking-wider">{rev.name}</h4>
-                    <p className="text-gray-500 text-[10px] mt-0.5">{rev.location}, Pakistan</p>
+                    <p className="text-gray-500 text-[10px] mt-0.5">{rev.location}</p>
                   </div>
                   <span className="text-[9px] text-gold-400 bg-gold-400/10 px-2 py-0.5 rounded-none font-mono uppercase border border-gold-400/20">
-                    Purchased {rev.product}
+                    {rev.product}
                   </span>
                 </div>
               </div>
@@ -667,11 +662,11 @@ export default function HomeView({
           <span className="text-[10px] text-gold-400 font-bold uppercase tracking-[0.3em]">ROYAL NEWSLETTER</span>
           
           <h2 className="text-2xl sm:text-3xl font-display text-white font-semibold tracking-wider">
-            Subscribe For Elite Offers
+            Pehle Order Par 10% OFF
           </h2>
-          
-          <p className="text-gray-400 text-xs sm:text-sm max-w-md mx-auto leading-relaxed">
-            Join the Zarbadshah VIP circle to receive prompt notifications about secret sales, limited batch releases, and exclusive fragrance guidelines.
+
+          <p className="text-gray-200 text-base max-w-lg mx-auto leading-relaxed">
+            Email dein aur pehle order ke liye 10% discount code foran hasil karen. Hum mahine mein sirf 1–2 emails bhejte hain — nayi khushbuen aur khaas offers ke baare mein. Aap ka email kisi teesri party ko nahi diya jata, aur aap kabhi bhi unsubscribe kar sakte hain.
           </p>
 
           <form onSubmit={handleNewsletterSubmit} className="max-w-md mx-auto flex flex-col sm:flex-row gap-2 pt-4">
@@ -680,13 +675,13 @@ export default function HomeView({
               value={newsletterEmail}
               onChange={(e) => setNewsletterEmail(e.target.value)}
               placeholder="Enter your email address"
-              className="bg-black text-xs text-white placeholder-gray-600 px-4 py-3 rounded-none border border-gold-400/20 focus:border-gold-400/50 outline-none flex-1 font-sans"
+              className="bg-black text-base text-white placeholder-gray-400 px-4 py-3 border border-gold-400/20 focus:border-gold-400/50 outline-none flex-1"
               required
               id="newsletter-email-input"
             />
             <button
               type="submit"
-              className="px-6 py-3 bg-gold-400 hover:bg-gold-300 text-black text-xs font-bold uppercase tracking-widest rounded-none transition-all duration-300 cursor-pointer flex items-center justify-center gap-2"
+              className="px-6 py-3 min-h-[44px] bg-gold-400 hover:bg-gold-300 text-black text-sm font-bold uppercase tracking-widest transition-all duration-300 cursor-pointer flex items-center justify-center gap-2"
               id="newsletter-submit-btn"
             >
               <Send className="w-3.5 h-3.5" />
@@ -695,8 +690,8 @@ export default function HomeView({
           </form>
 
           {newsletterSuccess && (
-            <div className="text-gold-400 text-xs font-semibold animate-pulse mt-2 font-sans" id="newsletter-success-toast">
-              ✓ Splendid! You have successfully joined the Zarbadshah VIP newsletter.
+            <div className="text-emerald-300 text-base font-semibold mt-2" id="newsletter-success-toast">
+              ✓ Shukriya! Aap ka 10% discount code hai: <strong className="text-gold-300">{newsletterCode || 'WELCOME10'}</strong> — checkout par cart mein ye code lagayen.
             </div>
           )}
         </div>

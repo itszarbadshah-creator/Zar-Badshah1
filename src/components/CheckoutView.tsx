@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { CreditCard, Truck, MessageSquare, Check, ShoppingBag, ShieldCheck, Tag } from 'lucide-react';
 import { CartItem, Product, PageId } from '../types';
-import { formatPKR } from '../data/products';
+import { formatPKR, priceForSize, DELIVERY_TEXT, GIFT_WRAP_FEE } from '../data/products';
+import { trackBeginCheckout, trackPurchase } from '../analytics';
 import PerfumeImage from './PerfumeImage';
 import Logo from './Logo';
 import { API_BASE, openExternal } from '../api';
@@ -13,6 +14,7 @@ interface CheckoutViewProps {
   onClearCart: () => void;
   onNavigate: (page: PageId) => void;
   onSetOrderTrackingReference: (orderRef: string, orderDetails: any) => void;
+  giftWrap: boolean;
 }
 
 export default function CheckoutView({
@@ -21,7 +23,8 @@ export default function CheckoutView({
   discountAmount,
   onClearCart,
   onNavigate,
-  onSetOrderTrackingReference
+  onSetOrderTrackingReference,
+  giftWrap
 }: CheckoutViewProps) {
   
   // Billing form states
@@ -30,20 +33,35 @@ export default function CheckoutView({
   const [billingEmail, setBillingEmail] = useState('');
   const [billingAddress, setBillingAddress] = useState('');
   const [billingCity, setBillingCity] = useState('');
+  const [billingProvince, setBillingProvince] = useState('Punjab');
   
   // Payment methods selection
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'easypaisa'>('cod');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Math totals
-  const subtotal = useMemo(() => {
-    return cartItems.reduce((acc, item) => {
-      const sizeMultiplier = item.selectedSize === '100ml' ? 1.6 : 1.0;
-      return acc + (item.product.price * sizeMultiplier * item.quantity);
-    }, 0);
-  }, [cartItems]);
+  const subtotal = useMemo(() => cartItems.reduce((acc, item) => acc + priceForSize(item.product, item.selectedSize) * item.quantity, 0), [cartItems]);
+  const giftWrapAmount = giftWrap ? GIFT_WRAP_FEE : 0;
+  const finalTotal = subtotal - discountAmount + giftWrapAmount;
 
-  const finalTotal = subtotal - discountAmount;
+  // Delivery estimate: dispatch within 24h, delivery 3-5 working days
+  const deliveryEstimate = useMemo(() => {
+    const fmt = (d: Date) => d.toLocaleDateString('en-PK', { weekday: 'short', day: 'numeric', month: 'short' });
+    const addWorking = (from: Date, days: number) => {
+      const d = new Date(from);
+      let added = 0;
+      while (added < days) {
+        d.setDate(d.getDate() + 1);
+        if (d.getDay() !== 0) added++;
+      }
+      return d;
+    };
+    const now = new Date();
+    return `${fmt(addWorking(now, 3))} – ${fmt(addWorking(now, 5))}`;
+  }, []);
+
+  React.useEffect(() => { trackBeginCheckout(finalTotal); /* once on mount */ // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [phoneError, setPhoneError] = useState('');
 
@@ -98,11 +116,11 @@ Please verify my order. Thank you!`;
         name: item.product.name,
         size: item.selectedSize,
         quantity: item.quantity,
-        price: Math.round(item.product.price * (item.selectedSize === '100ml' ? 1.6 : 1.0))
+        price: priceForSize(item.product, item.selectedSize)
       })),
       customerName: billingName,
       phone: cleanPhone,
-      address: `${billingAddress}, ${billingCity}`,
+      address: `${billingAddress}, ${billingCity}, ${billingProvince}`,
       email: billingEmail,
       paymentMethod: paymentMethod,
       subtotal: subtotal,
@@ -124,6 +142,9 @@ Please verify my order. Thank you!`;
           email: orderDetails.email || '',
           address: billingAddress,
           city: billingCity,
+          province: billingProvince,
+          couponCode: appliedCouponCode || '',
+          giftWrap: giftWrap,
           items: orderDetails.items,
           subtotal: orderDetails.subtotal,
           discount: orderDetails.discount,
@@ -135,6 +156,7 @@ Please verify my order. Thank you!`;
       if (data && data.ok && data.orderId) finalOrderId = data.orderId;
     } catch { /* WhatsApp slip still carries the order with the fallback reference */ }
     orderDetails.orderId = finalOrderId;
+    trackPurchase(finalOrderId, finalTotal);
 
     // 3. Keep a copy on this device for order tracking
     try { localStorage.setItem('zarbadshah-last-order', JSON.stringify(orderDetails)); } catch { /* ignore */ }
@@ -154,12 +176,10 @@ Please verify my order. Thank you!`;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-in fade-in duration-300" id="checkout-view-container">
-      
-        /* ACTIVE CHECKOUT FORM */
-        <div>
+      <div>
           
           <div className="border-b border-gold-400/10 pb-6 mb-10 text-center sm:text-left">
-            <span className="text-[10px] text-gold-400 font-bold uppercase tracking-[0.35em] block">SECURE GATEWAY</span>
+            <span className="text-xs text-gold-400 font-bold uppercase tracking-[0.3em] block">SECURE CHECKOUT</span>
             <h1 className="text-3xl font-display font-bold text-white tracking-wider">Checkout</h1>
             <div className="w-12 h-[1px] bg-gold-400 mx-auto sm:mx-0 mt-4" />
           </div>
@@ -179,13 +199,13 @@ Please verify my order. Thank you!`;
                 <div className="space-y-4">
                   {/* Full Name */}
                   <div className="space-y-1">
-                    <label className="text-[10px] text-gray-400 uppercase font-semibold">Recipient Full Name *</label>
+                    <label className="text-sm text-gray-200 font-semibold">Recipient Full Name *</label>
                     <input
                       type="text"
                       value={billingName}
                       onChange={(e) => setBillingName(e.target.value)}
                       placeholder="e.g. Zain Ul Abideen"
-                      className="w-full bg-black text-xs text-white placeholder-gray-600 px-3.5 py-3 rounded-none border border-gold-400/20 focus:border-gold-400/50 outline-none"
+                      className="w-full bg-black text-base text-white placeholder-gray-400 px-3.5 py-3 border border-gold-400/20 focus:border-gold-400/50 outline-none"
                       required
                     />
                   </div>
@@ -193,31 +213,31 @@ Please verify my order. Thank you!`;
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Phone Number */}
                     <div className="space-y-1">
-                      <label className="text-[10px] text-gray-400 uppercase font-semibold">WhatsApp / Phone Number *</label>
+                      <label className="text-sm text-gray-200 font-semibold">WhatsApp / Phone Number *</label>
                       <input
                         type="tel"
                         value={billingPhone}
                         onChange={(e) => setBillingPhone(e.target.value)}
                         placeholder="e.g. 03001234567"
-                        className="w-full bg-black text-xs text-white placeholder-gray-600 px-3.5 py-3 rounded-none border border-gold-400/20 focus:border-gold-400/50 outline-none"
+                        className="w-full bg-black text-base text-white placeholder-gray-400 px-3.5 py-3 border border-gold-400/20 focus:border-gold-400/50 outline-none"
                         required
                       />
                       {phoneError ? (
-                        <span className="text-[9px] text-rose-400 block">{phoneError}</span>
+                        <span className="text-sm text-rose-300 block">{phoneError}</span>
                       ) : (
-                        <span className="text-[9px] text-gray-500 block">Crucial for delivery coordination and verification.</span>
+                        <span className="text-sm text-gray-300 block">Delivery coordination aur verification ke liye zaroori hai.</span>
                       )}
                     </div>
 
                     {/* Email address */}
                     <div className="space-y-1">
-                      <label className="text-[10px] text-gray-400 uppercase font-semibold">Email Address (Optional)</label>
+                      <label className="text-sm text-gray-200 font-semibold">Email Address (Optional)</label>
                       <input
                         type="email"
                         value={billingEmail}
                         onChange={(e) => setBillingEmail(e.target.value)}
                         placeholder="e.g. zain@gmail.com"
-                        className="w-full bg-black text-xs text-white placeholder-gray-600 px-3.5 py-3 rounded-none border border-gold-400/20 focus:border-gold-400/50 outline-none"
+                        className="w-full bg-black text-base text-white placeholder-gray-400 px-3.5 py-3 border border-gold-400/20 focus:border-gold-400/50 outline-none"
                       />
                     </div>
                   </div>
@@ -225,29 +245,43 @@ Please verify my order. Thank you!`;
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {/* Shipping Address */}
                     <div className="sm:col-span-2 space-y-1">
-                      <label className="text-[10px] text-gray-400 uppercase font-semibold">Street Address *</label>
+                      <label className="text-sm text-gray-200 font-semibold">Street Address *</label>
                       <input
                         type="text"
                         value={billingAddress}
                         onChange={(e) => setBillingAddress(e.target.value)}
                         placeholder="House / Apartment #, Street Name, Area Name"
-                        className="w-full bg-black text-xs text-white placeholder-gray-600 px-3.5 py-3 rounded-none border border-gold-400/20 focus:border-gold-400/50 outline-none"
+                        className="w-full bg-black text-base text-white placeholder-gray-400 px-3.5 py-3 border border-gold-400/20 focus:border-gold-400/50 outline-none"
                         required
                       />
                     </div>
 
                     {/* City selection */}
                     <div className="space-y-1">
-                      <label className="text-[10px] text-gray-400 uppercase font-semibold">City *</label>
+                      <label className="text-sm text-gray-200 font-semibold">City *</label>
                       <input
                         type="text"
                         value={billingCity}
                         onChange={(e) => setBillingCity(e.target.value)}
                         placeholder="e.g. Lahore, Karachi"
-                        className="w-full bg-black text-xs text-white placeholder-gray-650 px-3.5 py-3 rounded-none border border-gold-400/20 focus:border-gold-400/50 outline-none"
+                        className="w-full bg-black text-base text-white placeholder-gray-400 px-3.5 py-3 border border-gold-400/20 focus:border-gold-400/50 outline-none"
                         required
                       />
                     </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-sm text-gray-200 font-semibold">Province *</label>
+                    <select
+                      value={billingProvince}
+                      onChange={(e) => setBillingProvince(e.target.value)}
+                      className="w-full bg-black text-base text-white px-3.5 py-3 border border-gold-400/20 focus:border-gold-400/50 outline-none"
+                      required
+                    >
+                      {['Punjab', 'Sindh', 'Khyber Pakhtunkhwa', 'Balochistan', 'Gilgit-Baltistan', 'Azad Kashmir', 'Islamabad'].map(p => (
+                        <option key={p} value={p} className="bg-neutral-950">{p}</option>
+                      ))}
+                    </select>
                   </div>
 
                 </div>
@@ -320,8 +354,7 @@ Please verify my order. Thank you!`;
               {/* Simple scrollbox listing items */}
               <div className="space-y-4 max-h-64 overflow-y-auto pr-1">
                 {cartItems.map((item) => {
-                  const sizeMultiplier = item.selectedSize === '100ml' ? 1.6 : 1.0;
-                  const itemPrice = Math.round(item.product.price * sizeMultiplier);
+                  const itemPrice = priceForSize(item.product, item.selectedSize);
                   return (
                     <div key={`${item.product.id}-${item.selectedSize}`} className="flex items-center justify-between text-xs py-1">
                       <div className="flex items-center gap-3">
@@ -355,10 +388,21 @@ Please verify my order. Thank you!`;
                   </div>
                 )}
                 
-                <div className="flex justify-between text-gray-400">
-                  <span>Standard Shipping</span>
-                  <span className="text-emerald-400 font-bold uppercase tracking-widest text-[9px]">FREE</span>
+                {giftWrap && (
+                  <div className="flex justify-between text-gray-300">
+                    <span>Gift Wrapping</span>
+                    <span className="text-white font-medium">{formatPKR(giftWrapAmount)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-gray-300">
+                  <span>Delivery</span>
+                  <span className="text-emerald-300 font-bold uppercase tracking-widest text-xs">Free Delivery</span>
                 </div>
+                <div className="flex justify-between text-gray-300">
+                  <span>Delivery Estimate</span>
+                  <span className="text-white font-medium">{deliveryEstimate}</span>
+                </div>
+                <p className="text-gray-300 text-sm">{DELIVERY_TEXT}</p>
 
                 <div className="border-t border-gold-400/10 pt-4 flex justify-between text-white font-bold text-sm sm:text-base">
                   <span className="font-display uppercase tracking-wider">Order Total</span>
@@ -371,7 +415,7 @@ Please verify my order. Thank you!`;
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-4 bg-gold-400 hover:bg-gold-300 disabled:bg-neutral-800 disabled:text-gray-500 text-black text-xs font-bold uppercase tracking-[0.2em] rounded-none transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg"
+                  className="w-full py-4 min-h-[44px] bg-gold-400 hover:bg-gold-300 disabled:bg-neutral-800 disabled:text-gray-500 text-black text-sm font-bold uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg"
                   id="checkout-place-order-btn"
                 >
                   {isSubmitting ? (
@@ -385,10 +429,12 @@ Please verify my order. Thank you!`;
                 </button>
               </div>
 
-              <p className="text-[10px] text-gray-500 text-center leading-relaxed font-sans">
-                By placing your order, you agree to our 7-day hassle-free exchange policy. No credit card required.
-                Your order slip will open in WhatsApp — just press Send so we can confirm your order instantly.
-              </p>
+              <div className="border border-gold-400/25 bg-black p-4 text-sm text-gray-200 leading-relaxed space-y-2">
+                <p><strong className="text-gold-300">Agla step:</strong> "Place Secure Order" dabane par aap ki order slip WhatsApp mein khul jayegi — bas <strong className="text-white">Send</strong> daba dein taake hum order foran confirm kar saken. Order is website par bhi save ho jayega aur aap use track kar sakenge.</p>
+                {paymentMethod === 'cod' && <p>Cash on Delivery: delivery ke waqt courier ko <strong className="text-white">{formatPKR(finalTotal)}</strong> cash dein.</p>}
+                {paymentMethod === 'easypaisa' && <p>EasyPaisa: <strong className="text-white">{formatPKR(finalTotal)}</strong> 0344-1211053 (Zarbadshah Perfumes) par bhejen aur screenshot WhatsApp par bhej dein.</p>}
+                <p className="text-gray-300">Order karne se aap hamari 7-day exchange policy se mutafiq hain. Koi credit card darkaar nahi.</p>
+              </div>
 
             </div>
 

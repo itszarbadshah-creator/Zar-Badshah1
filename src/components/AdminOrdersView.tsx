@@ -34,6 +34,32 @@ export default function AdminOrdersView() {
   const [key, setKey] = useState(() => sessionStorage.getItem('zarbadshah-admin-key') || '');
   const [keyInput, setKeyInput] = useState('');
   const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [stock, setStock] = useState<Record<string, boolean>>({});
+  const STOCK_PRODUCTS = [
+    { id: 'majnu', name: 'Majnu' },
+    { id: 'laila', name: 'Laila' },
+    { id: 'dream', name: 'Dream' },
+    { id: 'royal-trio-combo', name: 'Royal Trio Combo' },
+    { id: 'tester-5ml', name: '5ml Tester' }
+  ];
+  const loadStock = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/stock`);
+      const d = await res.json();
+      if (d.ok) setStock(d.stock || {});
+    } catch { /* ignore */ }
+  };
+  const toggleStock = async (productId: string) => {
+    const next = !(stock[productId] !== false);
+    setStock(prev => ({ ...prev, [productId]: next }));
+    try {
+      await fetch(`${API_BASE}/api/stock`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+        body: JSON.stringify({ productId, inStock: next })
+      });
+    } catch { /* ignore */ }
+  };
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
@@ -49,6 +75,7 @@ export default function AdminOrdersView() {
       if (!res.ok || !data.ok) throw new Error('unauthorized');
       const sorted = [...data.orders].sort((a: OrderRow, b: OrderRow) => b.id - a.id);
       setOrders(sorted);
+      loadStock();
       sessionStorage.setItem('zarbadshah-admin-key', k);
       setKey(k);
     } catch {
@@ -148,7 +175,23 @@ export default function AdminOrdersView() {
         </button>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+            {/* Stock management (checklist item 28) */}
+      <div className="border border-gold-400/25 bg-[#150510] p-5 mb-8">
+        <h2 className="text-white font-display font-bold text-lg">Stock — In Stock / Out of Stock</h2>
+        <p className="text-gray-300 text-sm mt-1">Jo perfume khatam ho jaye use Out of Stock kar dein — website par us ki kharidari band ho jayegi.</p>
+        <div className="flex flex-wrap gap-2 mt-4">
+          {STOCK_PRODUCTS.map(p => {
+            const inStock = stock[p.id] !== false;
+            return (
+              <button key={p.id} onClick={() => toggleStock(p.id)} className={`px-4 py-3 min-h-[44px] border text-sm font-bold cursor-pointer ${inStock ? 'border-emerald-500/50 text-emerald-300' : 'border-rose-500/50 text-rose-300'}`}>
+                {p.name}: {inStock ? 'In Stock' : 'Out of Stock'}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+<div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
         <div className="border border-gold-400/15 bg-[#0d0510] p-5">
           <Package className="w-5 h-5 text-gold-400" />
           <p className="text-2xl font-bold text-white mt-2">{stats.total}</p>

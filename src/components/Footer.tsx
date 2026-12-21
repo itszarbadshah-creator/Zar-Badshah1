@@ -88,7 +88,22 @@ export default function Footer({ onNavigate }: FooterProps) {
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('policies')} className="hover:text-gold-400 transition-colors duration-200 text-left">
+                <button onClick={() => onNavigate('guides')} className="hover:text-gold-400 transition-colors duration-200 text-left min-h-[44px]">
+                  Perfume Guides
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('scent-finder')} className="hover:text-gold-400 transition-colors duration-200 text-left min-h-[44px]">
+                  Scent Finder Quiz
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('order-tracking')} className="hover:text-gold-400 transition-colors duration-200 text-left min-h-[44px]">
+                  Track Order
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('policies')} className="hover:text-gold-400 transition-colors duration-200 text-left min-h-[44px]">
                   Shipping, Returns & Privacy
                 </button>
               </li>
@@ -133,8 +148,8 @@ export default function Footer({ onNavigate }: FooterProps) {
               <Mail className="w-4 h-4 text-gold-400 mt-0.5 flex-shrink-0" />
               <div>
                 <p className="text-white font-medium">Email Support</p>
-                <a href="mailto:itszarbadshah@gmail.com" className="text-gray-500 hover:text-gold-400 transition-colors">
-                  itszarbadshah@gmail.com
+                <a href="mailto:support@zarbadshah.com" className="text-gray-500 hover:text-gold-400 transition-colors">
+                  support@zarbadshah.com
                 </a>
               </div>
             </div>

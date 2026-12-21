@@ -83,7 +83,7 @@ export default function ContactView() {
 
             {/* Email card */}
             <a 
-              href="mailto:itszarbadshah@gmail.com"
+              href="mailto:support@zarbadshah.com"
               className="flex items-start gap-4 p-5 bg-plum-900 hover:bg-plum-800 border border-gold-400/20 rounded-none transition-all duration-300 group cursor-pointer"
               id="contact-email-link"
             >
@@ -92,7 +92,7 @@ export default function ContactView() {
               </div>
               <div>
                 <strong className="text-white text-xs uppercase tracking-widest block font-medium group-hover:text-gold-400 transition-colors">Official Email</strong>
-                <p className="text-gray-400 text-sm font-mono mt-1">itszarbadshah@gmail.com</p>
+                <p className="text-gray-400 text-sm font-mono mt-1">support@zarbadshah.com</p>
                 <span className="text-[10px] text-gray-500 mt-1 block">Replies within 24 hours. Good for wholesale or business inquiries.</span>
               </div>
             </a>

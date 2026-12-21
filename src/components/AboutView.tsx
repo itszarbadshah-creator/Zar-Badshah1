@@ -30,7 +30,7 @@ export default function AboutView({ onNavigate }: AboutViewProps) {
         {/* Left: Beautiful Typography Scent Manifesto */}
         <div className="space-y-6">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-gold-400/10 border border-gold-400/20 text-gold-400 text-[10px] uppercase font-bold tracking-widest rounded-none">
-            ⚜ Established 2026
+            ⚜ Established 2024 · Mansehra, Pakistan
           </span>
           <h2 className="text-2xl sm:text-3xl font-display text-white font-bold leading-tight">
             Crafting Splendid Royal Olfactory Experiences
@@ -39,7 +39,7 @@ export default function AboutView({ onNavigate }: AboutViewProps) {
             Zarbadshah Perfumes was born out of a simple yet profound realization: that high-end, long-lasting, royal fragrances should be accessible to perfume enthusiasts in Pakistan without the exorbitant international designer markups. 
           </p>
           <p className="text-gray-400 text-xs leading-relaxed font-sans">
-            Our name, <strong>Zarbadshah</strong>, translates to the "Golden Emperor" — a title that guides our entire formulation philosophy. We source absolute top-tier, raw fragrance oils from Grasse, France, and carefully blend them in high-concentration Extraits with organic fixatives. This ensures our perfumes don't just mimic designer scents, but project with majestic power and stay anchored to your attire for 12+ hours.
+            Our name, <strong>Zarbadshah</strong>, means the "Golden Emperor" — a title that guides everything we make. Founded in 2024 in Mansehra by <strong>Huzaifa</strong>, Zarbadshah blends high-concentration fragrance oils into long-lasting perfumes with honest performance: Majnu 12+ hours, Dream 8–12 hours, Laila 6–8 hours. Our physical outlet is Ahsaniya Cash & Carry, Balakot, and we deliver across Pakistan with Cash on Delivery.
           </p>
           <div className="pt-2">
             <button
@@ -63,15 +63,15 @@ export default function AboutView({ onNavigate }: AboutViewProps) {
             <li className="flex items-start gap-3">
               <Check className="w-4 h-4 text-gold-400 mt-0.5 flex-shrink-0" />
               <div>
-                <strong className="text-white block font-medium">Extraordinary Longevity</strong>
-                We formulate with high-concentration perfume compounds, offering a guaranteed 8-12+ hours performance.
+                <strong className="text-white block font-medium">Honest Longevity</strong>
+                High-concentration blends with per-scent lasting stated plainly on every product page — Majnu 12+ hours, Dream 8–12 hours, Laila 6–8 hours.
               </div>
             </li>
             <li className="flex items-start gap-3">
               <Check className="w-4 h-4 text-gold-400 mt-0.5 flex-shrink-0" />
               <div>
-                <strong className="text-white block font-medium">Elegant Italian-Glass Containers</strong>
-                Each scent is housed in premium heavyweight glass bottles designed for absolute protection from direct sunlight.
+                <strong className="text-white block font-medium">Premium Glass Bottles</strong>
+                Each scent comes in a premium glass bottle with royal packaging, made to protect the fragrance and look beautiful on your shelf.
               </div>
             </li>
             <li className="flex items-start gap-3">
@@ -84,6 +84,29 @@ export default function AboutView({ onNavigate }: AboutViewProps) {
           </ul>
         </div>
 
+      </div>
+
+      {/* Founder & Outlet (checklist item 21) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-24">
+        <div className="p-8 bg-plum-900 border border-gold-400/20">
+          <span className="text-xs text-gold-400 font-bold uppercase tracking-[0.3em]">Founder</span>
+          <h2 className="text-2xl font-display font-bold text-white mt-3">Huzaifa — Founder, Zarbadshah</h2>
+          <p className="text-gray-200 text-base mt-3 leading-relaxed">
+            Huzaifa ne 2024 mein Mansehra se Zarbadshah ki bunyad rakhi — aik hi maqsad ke saath: Pakistan ke logon ko shahi, dairpa khushbuen munasib qeemat par milen, baghair jhoote daawon ke. Har khushbu ki lasting aur projection website par sachai se likhi jati hai.
+          </p>
+          <p className="text-gray-300 text-base mt-3">Sawal ho to WhatsApp par seedha baat karen: <a className="text-gold-300 underline" href="https://wa.me/923001211872" target="_blank" rel="noopener noreferrer">0300 1211872</a></p>
+        </div>
+        <div className="p-8 bg-plum-900 border border-gold-400/20">
+          <span className="text-xs text-gold-400 font-bold uppercase tracking-[0.3em]">Physical Outlet</span>
+          <h2 className="text-2xl font-display font-bold text-white mt-3">Ahsaniya Cash & Carry, Balakot</h2>
+          <p className="text-gray-200 text-base mt-3 leading-relaxed">
+            Zarbadshah perfumes Balakot mein Ahsaniya Cash & Carry par bhi dastiyab hain. Head office Mansehra mein hai; online orders poore Pakistan mein TCS/Leopards ke zariye 3–5 working days mein pohanchte hain.
+          </p>
+          <a className="inline-flex items-center gap-2 mt-4 px-5 py-3 min-h-[44px] border border-gold-400/50 text-gold-300 text-sm font-bold uppercase tracking-wider" href="https://www.google.com/maps/search/?api=1&query=Ahsaniya+Cash+%26+Carry+Balakot" target="_blank" rel="noopener noreferrer">
+            Google Maps Par Dekhen
+          </a>
+          <p className="text-gray-300 text-base mt-4">Email: <a className="text-gold-300 underline" href="mailto:support@zarbadshah.com">support@zarbadshah.com</a></p>
+        </div>
       </div>
 
       {/* Brand Values / Production stages */}
@@ -99,7 +122,7 @@ export default function AboutView({ onNavigate }: AboutViewProps) {
             <span className="text-gold-400 font-display font-bold text-2xl">01</span>
             <h3 className="text-white font-display text-sm font-semibold uppercase tracking-wider">Oil Sourcing</h3>
             <p className="text-gray-400 text-xs leading-relaxed font-sans">
-              We extract and source absolute concrete, precious oud, and jasmin essential oils directly from ethical global supply houses.
+              We select quality fragrance oils — oud, jasmine, rose, amber and musks — from trusted suppliers.
             </p>
           </div>
           

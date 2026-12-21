@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, ShoppingBag, Zap, Minus, Plus, Star, Award, ShieldCheck, ChevronRight, MessageSquare, MessageCircle, CornerDownRight } from 'lucide-react';
-import { Product, Review } from '../types';
-import { formatPKR } from '../data/products';
+import { Heart, ShoppingBag, Zap, Minus, Plus, Star, Award, ShieldCheck, ChevronRight, MessageCircle, Truck, BadgeCheck, Play } from 'lucide-react';
+import { Product } from '../types';
+import { formatPKR, priceForSize, originalPriceForSize, perMlSaving, DELIVERY_TEXT, SALE_END_DATE } from '../data/products';
+import { API_BASE } from '../api';
+import { trackViewItem, trackAddToCart } from '../analytics';
 import ProductCard from './ProductCard';
 import PerfumeImage from './PerfumeImage';
 
@@ -17,6 +19,15 @@ interface ProductDetailViewProps {
   onAddRecentlyViewed: (product: Product) => void;
 }
 
+interface ApiReview {
+  id: number;
+  author: string;
+  rating: number;
+  comment: string;
+  created_at: string;
+  verified: number;
+}
+
 export default function ProductDetailView({
   product,
   allProducts,
@@ -28,501 +39,401 @@ export default function ProductDetailView({
   onSelectProduct,
   onAddRecentlyViewed
 }: ProductDetailViewProps) {
-  
   const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<'description' | 'notes' | 'reviews'>('description');
-  
-  // Custom reviews submission simulation state
-  const [newReviewAuthor, setNewReviewAuthor] = useState('');
-  const [newReviewComment, setNewReviewComment] = useState('');
-  const [newReviewRating, setNewReviewRating] = useState(5);
-  const [reviewsList, setReviewsList] = useState<Review[]>(product.reviews);
-  const [reviewSuccess, setReviewSuccess] = useState(false);
+  const [reviews, setReviews] = useState<ApiReview[]>([]);
+  const [reviewStats, setReviewStats] = useState<{ count: number; average: number }>({ count: 0, average: 0 });
+  const [inStock, setInStock] = useState(true);
+  const [showVideo, setShowVideo] = useState(false);
 
-  // Scroll to top and add to recently viewed on load
+  // Verified review form state
+  const [revName, setRevName] = useState('');
+  const [revRating, setRevRating] = useState(5);
+  const [revComment, setRevComment] = useState('');
+  const [revOrderRef, setRevOrderRef] = useState('');
+  const [revPhone, setRevPhone] = useState('');
+  const [revMessage, setRevMessage] = useState('');
+  const [revError, setRevError] = useState('');
+  const [revSubmitting, setRevSubmitting] = useState(false);
+
+  const loadReviews = () => {
+    fetch(`${API_BASE}/api/reviews?product=${product.id}`)
+      .then(r => r.json())
+      .then(d => {
+        if (d.ok) {
+          setReviews(d.reviews || []);
+          setReviewStats({ count: d.count || 0, average: d.average || 0 });
+        }
+      })
+      .catch(() => { /* reviews optional */ });
+  };
+
   useEffect(() => {
     setSelectedSize(product.sizes[0]);
     setQuantity(1);
-    setReviewsList(product.reviews);
-    setReviewSuccess(false);
+    setShowVideo(false);
+    setRevMessage('');
+    setRevError('');
     onAddRecentlyViewed(product);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    loadReviews();
+    fetch(`${API_BASE}/api/stock`)
+      .then(r => r.json())
+      .then(d => { if (d.ok && d.stock?.[product.id] === false) setInStock(false); else setInStock(true); })
+      .catch(() => setInStock(true));
+    trackViewItem(product.id, product.name, product.price);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product]);
 
-  const handleIncrement = () => setQuantity(prev => prev + 1);
-  const handleDecrement = () => setQuantity(prev => (prev > 1 ? prev - 1 : 1));
-
-  // Toggle favorite helper
-  const isWishlisted = wishlistIds.includes(product.id);
-
-  // Filter related products (same collection, excluding current product)
-  const relatedProducts = allProducts
-    .filter(p => p.collection === product.collection && p.id !== product.id)
-    .slice(0, 3);
-
-  // Handle local reviews simulation submission
-  const handleReviewSubmit = (e: React.FormEvent) => {
+  const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newReviewAuthor.trim() && newReviewComment.trim()) {
-      const addedReview: Review = {
-        id: 'new-rev-' + Date.now(),
-        author: newReviewAuthor,
-        rating: newReviewRating,
-        comment: newReviewComment,
-        date: 'Today'
-      };
-      setReviewsList(prev => [addedReview, ...prev]);
-      setNewReviewAuthor('');
-      setNewReviewComment('');
-      setNewReviewRating(5);
-      setReviewSuccess(true);
-      setTimeout(() => setReviewSuccess(false), 4000);
+    setRevError('');
+    setRevMessage('');
+    setRevSubmitting(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          productId: product.id,
+          author: revName.trim(),
+          rating: revRating,
+          comment: revComment.trim(),
+          orderRef: revOrderRef.trim(),
+          phone: revPhone.trim()
+        })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok && d.ok) {
+        setRevMessage('Shukriya! Aap ka verified review lag gaya hai.');
+        setRevName(''); setRevComment(''); setRevOrderRef(''); setRevPhone(''); setRevRating(5);
+        loadReviews();
+      } else {
+        setRevError(d.error || 'Review nahi lag saka. Order number aur phone check kar ke dobara try karen.');
+      }
+    } catch {
+      setRevError('Network masla hai. Thodi der baad dobara try karen.');
+    } finally {
+      setRevSubmitting(false);
     }
   };
 
-  const discountPercent = Math.round(
-    ((product.originalPrice - product.price) / product.originalPrice) * 100
-  );
+  const isWishlisted = wishlistIds.includes(product.id);
+  const relatedProducts = allProducts.filter(p => p.id !== product.id && p.id !== 'tester-5ml').slice(0, 3);
+  const price = priceForSize(product, selectedSize);
+  const original = originalPriceForSize(product, selectedSize);
+  const discountPercent = original > price ? Math.round(((original - price) / original) * 100) : 0;
+  const displayImage = selectedSize === '100ml' && product.image100 ? product.image100 : product.image;
+  const trio = allProducts.filter(p => ['majnu', 'laila', 'dream'].includes(p.id));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-in fade-in duration-300" id={`product-detail-view-${product.id}`}>
-      
-      {/* Breadcrumb Navigation */}
-      <div className="flex items-center gap-2 text-xs text-gray-500 mb-8 font-sans">
-        <span className="hover:text-gold-400 cursor-pointer" onClick={() => onSelectProduct('')}>Shop</span>
-        <ChevronRight className="w-3 h-3" />
-        <span className="capitalize text-gray-400">{product.collection}'s Collection</span>
-        <ChevronRight className="w-3 h-3" />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" id={`product-detail-view-${product.id}`}>
+      <div className="flex items-center gap-2 text-sm text-gray-300 mb-8">
+        <button className="hover:text-gold-400 cursor-pointer min-h-[44px]" onClick={() => onSelectProduct('')}>Shop</button>
+        <ChevronRight className="w-4 h-4" />
+        <span className="capitalize">{product.collection === 'men' ? "Men's Collection" : product.collection === 'women' ? "Women's Collection" : 'Unisex'}</span>
+        <ChevronRight className="w-4 h-4" />
         <span className="text-gold-400 font-semibold">{product.name}</span>
       </div>
 
-      {/* Main Showcase Stage Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-        
-        {/* Left Side: Product Image Display Stage */}
         <div className="space-y-4">
-          <div className="relative bg-black border border-gold-400/20 rounded-none overflow-hidden aspect-square flex items-center justify-center shadow-2xl">
+          <div className="relative bg-[#241019] border border-gold-400/20 overflow-hidden aspect-square flex items-center justify-center shadow-2xl">
             <PerfumeImage
-              src={product.image}
-              alt={product.name}
+              src={displayImage}
+              alt={`${product.name} perfume bottle by Zarbadshah, ${selectedSize} — ${product.shortDescription}`}
               fallbackTitle={product.name}
               className="w-full h-full object-cover"
               id="product-detail-hero-image"
             />
             {product.isBestSeller && (
-              <span className="absolute top-4 left-4 bg-gold-400 text-black text-[10px] font-bold tracking-widest uppercase px-3 py-1.5 rounded-none shadow-lg">
-                ★ Best Seller
-              </span>
+              <span className="absolute top-4 left-4 bg-gold-400 text-black text-xs font-bold tracking-widest uppercase px-3 py-1.5 shadow-lg">★ Best Seller</span>
             )}
             {discountPercent > 0 && (
-              <span className="absolute top-4 right-4 bg-rose-950 text-rose-300 text-[10px] font-bold tracking-widest uppercase px-3 py-1.5 rounded-none shadow-lg border border-rose-500/20">
+              <span className="absolute top-4 right-4 bg-rose-950 text-rose-200 text-xs font-bold tracking-widest uppercase px-3 py-1.5 shadow-lg border border-rose-500/20">
                 {discountPercent}% OFF
               </span>
             )}
+            {!inStock && (
+              <span className="absolute bottom-4 left-4 bg-black text-gray-100 text-xs font-bold tracking-widest uppercase px-3 py-1.5 border border-white/30">Out of Stock</span>
+            )}
           </div>
-          
-          {/* Subtle details about scent bottles */}
-          <div className="flex justify-between items-center text-[10px] text-gray-500 font-mono px-1">
-            <span>⚜ Genuine Formulation</span>
-            <span>Bottle: Thick Luxury Frosted Glass</span>
-            <span>Origin: Artisanal Craft</span>
-          </div>
+          {product.videoId && (
+            <div className="border border-gold-400/20 bg-black">
+              {showVideo ? (
+                <video src={`/videos/${product.videoId}.mp4`} poster={`/videos/${product.videoId}.jpg`} controls autoPlay playsInline className="w-full aspect-[9/16] max-h-[520px] object-cover" />
+              ) : (
+                <button onClick={() => setShowVideo(true)} className="relative block w-full cursor-pointer" aria-label={`${product.name} ki video dekhen`}>
+                  <img src={`/videos/${product.videoId}.jpg`} alt={`${product.name} royal film poster`} className="w-full aspect-[9/16] max-h-[520px] object-cover opacity-90" loading="lazy" />
+                  <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
+                    <span className="w-16 h-16 rounded-full bg-gold-400 text-black flex items-center justify-center"><Play className="w-7 h-7 fill-black" /></span>
+                    <span className="text-sm font-bold uppercase tracking-widest">{product.name} Royal Film Dekhen</span>
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Right Side: Product Details & Purchase Trigger Panel */}
-        <div className="space-y-6">
-          
-          {/* Collection name & rating block */}
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-gold-400 tracking-[0.25em] font-semibold uppercase">
-              {product.collection === 'men' ? "Men's Scent" : product.collection === 'women' ? "Women's Scent" : 'Unisex Scent'}
+        <div>
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <span className="text-sm text-gold-400 tracking-[0.2em] font-semibold uppercase">
+              {product.collection === 'men' ? "Men's Collection" : product.collection === 'women' ? "Women's Collection" : 'Unisex Scent'}
             </span>
-            <div className="flex items-center gap-1">
-              <div className="flex text-gold-400">
-                {[...Array(5)].map((_, i) => (
-                  <Star 
-                    key={i} 
-                    className={`w-3.5 h-3.5 ${i < Math.round(product.rating) ? 'fill-gold-400 text-gold-400' : 'text-neutral-800'}`} 
-                  />
-                ))}
-              </div>
-              <span className="text-xs text-gray-400 font-bold ml-1">({product.rating} / 5)</span>
-            </div>
+            <span className="text-sm text-gray-300">Lasting: <strong className="text-white">{product.longevity}</strong></span>
           </div>
 
-          {/* Product Name */}
-          <h1 className="text-3xl sm:text-4xl font-display font-bold text-white tracking-wider">
-            {product.name}
-          </h1>
+          <h1 className="text-4xl font-display font-bold text-white mt-3">{product.name}</h1>
 
-          {/* Scent Attribute Quick Badges */}
-          <div className="flex flex-wrap gap-2 pt-1">
-            <span className="px-2.5 py-1 bg-plum-900 border border-gold-400/20 text-[10px] text-gray-400 rounded-none font-mono">
-              Intensity: <strong className="text-white">{product.intensity}</strong>
-            </span>
-            <span className="px-2.5 py-1 bg-plum-900 border border-gold-400/20 text-[10px] text-gray-400 rounded-none font-mono">
-              Longevity: <strong className="text-white">{product.longevity}</strong>
-            </span>
-          </div>
-
-          {/* Prices Row */}
-          <div className="flex items-baseline gap-4 py-3 border-y border-gold-400/20">
-            <span className="text-gold-300 font-display font-bold text-2xl sm:text-3xl">
-              {formatPKR(product.price * (selectedSize === '100ml' ? 1.6 : 1.0))}
-            </span>
-            {product.originalPrice > product.price && (
-              <span className="text-gray-600 line-through text-base font-mono">
-                {formatPKR(product.originalPrice * (selectedSize === '100ml' ? 1.6 : 1.0))}
-              </span>
+          <div className="mt-3 flex items-center gap-2 text-base">
+            {reviewStats.count > 0 ? (
+              <>
+                <span className="flex items-center gap-0.5">
+                  {[1, 2, 3, 4, 5].map(i => (
+                    <Star key={i} className={`w-5 h-5 ${i <= Math.round(reviewStats.average) ? 'fill-gold-400 text-gold-400' : 'text-neutral-700'}`} />
+                  ))}
+                </span>
+                <span className="text-gold-300 font-semibold">{reviewStats.average.toFixed(1)} / 5</span>
+                <span className="text-gray-300">({reviewStats.count} verified review{reviewStats.count > 1 ? 's' : ''})</span>
+              </>
+            ) : (
+              <span className="text-gray-300">New Arrival · No reviews yet — pehle kharidar ban kar review dein</span>
             )}
-            <span className="text-[10px] text-gray-500 italic ml-1">
-              (Price shown for{' '}{selectedSize})
-            </span>
           </div>
 
-          {/* Size Selection */}
-          <div className="space-y-3">
-            <span className="text-xs text-gray-400 uppercase tracking-widest font-semibold block">Available Sizes:</span>
-            <div className="flex gap-2">
+          <p className="text-gray-200 text-base mt-4 leading-relaxed">{product.shortDescription}</p>
+
+          <div className="mt-6 flex items-baseline flex-wrap gap-2">
+            <span className="text-gold-400 font-display font-bold text-3xl">{formatPKR(price)}</span>
+            {original > price && <span className="text-gray-400 line-through text-lg">{formatPKR(original)}</span>}
+            <span className="text-gray-300 text-sm">(Price shown for {selectedSize})</span>
+          </div>
+          {discountPercent > 0 && <p className="text-rose-200 text-sm mt-1">Sale ends {SALE_END_DATE}</p>}
+          {selectedSize === '100ml' && perMlSaving(product) > 0 && (
+            <p className="text-emerald-300 text-sm mt-1">100ml mein do 50ml bottles ke muqable {formatPKR(perMlSaving(product))} ki bachat — per-ml sasta parta hai.</p>
+          )}
+
+          <div className="mt-6">
+            <p className="text-white text-sm font-bold uppercase tracking-wider mb-2">Size Chunen</p>
+            <div className="flex flex-wrap gap-2">
               {product.sizes.map(size => (
                 <button
                   key={size}
                   onClick={() => setSelectedSize(size)}
-                  className={`px-5 py-2.5 text-xs font-bold tracking-widest rounded-none border uppercase transition-all cursor-pointer ${
-                    selectedSize === size
-                      ? 'bg-gold-400 border-gold-400 text-black shadow-lg'
-                      : 'border-gold-400/20 text-gray-400 hover:text-white hover:border-gold-400/50 bg-plum-900'
-                  }`}
+                  className={`px-5 py-3 min-h-[44px] border text-base font-semibold cursor-pointer ${selectedSize === size ? 'bg-gold-400 text-black border-gold-400' : 'border-gold-400/30 text-gray-200 hover:border-gold-400'}`}
                 >
-                  {size}
+                  {size} · {formatPKR(priceForSize(product, size))}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Quantity Controls */}
-          <div className="space-y-3 pt-2">
-            <span className="text-xs text-gray-400 uppercase tracking-widest font-semibold block">Quantity:</span>
-            <div className="inline-flex items-center bg-plum-900 border border-gold-400/20 rounded-none">
-              <button
-                onClick={handleDecrement}
-                className="p-2.5 text-gray-500 hover:text-white transition-colors cursor-pointer"
-                aria-label="Decrement quantity"
-              >
-                <Minus className="w-4 h-4" />
-              </button>
-              <span className="w-12 text-center text-xs font-bold text-white font-mono">{quantity}</span>
-              <button
-                onClick={handleIncrement}
-                className="p-2.5 text-gray-500 hover:text-white transition-colors cursor-pointer"
-                aria-label="Increment quantity"
-              >
-                <Plus className="w-4 h-4" />
-              </button>
+          <div className="mt-6 flex items-center gap-3">
+            <p className="text-white text-sm font-bold uppercase tracking-wider">Quantity</p>
+            <div className="flex items-center border border-gold-400/30">
+              <button onClick={() => setQuantity(q => Math.max(1, q - 1))} aria-label="Quantity kam karen" className="p-3 min-w-[44px] min-h-[44px] text-white cursor-pointer"><Minus className="w-4 h-4 mx-auto" /></button>
+              <span className="w-10 text-center text-white font-bold">{quantity}</span>
+              <button onClick={() => setQuantity(q => q + 1)} aria-label="Quantity barhayen" className="p-3 min-w-[44px] min-h-[44px] text-white cursor-pointer"><Plus className="w-4 h-4 mx-auto" /></button>
             </div>
+            <span className="text-gray-300 text-sm">Total: <strong className="text-gold-300">{formatPKR(price * quantity)}</strong></span>
           </div>
 
-          {/* Action Trigger Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4">
-            
-            {/* Add to Cart button */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-7">
             <button
-              onClick={(e) => onAddToCart(product, selectedSize, quantity, e)}
-              className="flex items-center justify-center gap-2 py-4 px-6 bg-plum-900 hover:bg-neutral-900 border border-gold-400/20 hover:border-gold-400/50 text-white rounded-none text-xs font-bold uppercase tracking-[0.2em] transition-all cursor-pointer"
-              id="product-detail-add-to-cart-btn"
+              onClick={(e) => { trackAddToCart(product.id, product.name, price); onAddToCart(product, selectedSize, quantity, e); }}
+              disabled={!inStock}
+              className="flex items-center justify-center gap-2 py-3.5 min-h-[44px] bg-black border border-gold-400/40 text-white text-sm font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40"
             >
-              <ShoppingBag className="w-4 h-4 text-gold-400" />
-              <span>Add to Cart</span>
+              <ShoppingBag className="w-4 h-4 text-gold-400" /> Add to Cart
             </button>
-
-            {/* Buy Now / Quick Checkout */}
             <button
               onClick={(e) => onBuyNow(product, selectedSize, e)}
-              className="flex items-center justify-center gap-2 py-4 px-6 bg-gold-400 hover:bg-gold-300 text-black rounded-none text-xs font-bold uppercase tracking-[0.2em] transition-all cursor-pointer shadow-lg"
-              id="product-detail-buy-now-btn"
+              disabled={!inStock}
+              className="flex items-center justify-center gap-2 py-3.5 min-h-[44px] gold-gradient-bg text-black text-sm font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40"
             >
-              <Zap className="w-4 h-4" />
-              <span>Buy Now</span>
+              <Zap className="w-4 h-4" /> Buy Now
             </button>
-
-            {/* Order on WhatsApp with prefilled product details */}
             <a
               href={`https://wa.me/923001211872?text=${encodeURIComponent(`Assalamualaikum Zarbadshah, I want to order ${product.name} (${selectedSize}) x${quantity}. Please confirm availability and total.`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="sm:col-span-2 flex items-center justify-center gap-2 py-4 px-6 bg-[#128C4B]/15 hover:bg-[#128C4B] border border-[#25D366]/40 hover:border-[#25D366] text-[#25D366] hover:text-white rounded-none text-xs font-bold uppercase tracking-[0.2em] transition-all cursor-pointer"
-              id="product-detail-whatsapp-order-btn"
+              target="_blank" rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 py-3.5 min-h-[44px] bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold uppercase tracking-wider"
             >
-              <MessageCircle className="w-4 h-4" />
-              <span>Order on WhatsApp</span>
+              <MessageCircle className="w-4 h-4" /> WhatsApp Order
             </a>
-
           </div>
 
-          {/* Wishlist Shortcut & Trust Signals */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-gold-400/25">
-            <button
-              onClick={(e) => onToggleWishlist(product, e)}
-              className="flex items-center gap-2 text-xs text-gray-400 hover:text-gold-400 transition-colors font-sans cursor-pointer"
-              id="product-detail-wishlist-toggle"
-            >
-              <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-gold-450 text-gold-400' : ''}`} />
-              <span>{isWishlisted ? 'Added to Wishlist' : 'Add to Wishlist'}</span>
-            </button>
-            
-            <div className="flex items-center gap-1.5 text-[10px] text-gray-500 font-mono">
-              <ShieldCheck className="w-4 h-4 text-gold-400" />
-              <span>COD / EasyPaisa</span>
+          <button onClick={(e) => onToggleWishlist(product, e)} className="mt-3 inline-flex items-center gap-2 text-gray-200 hover:text-gold-300 text-sm font-semibold cursor-pointer min-h-[44px]">
+            <Heart className={`w-5 h-5 ${isWishlisted ? 'fill-gold-400 text-gold-400' : ''}`} />
+            {isWishlisted ? 'Wishlist mein hai' : 'Wishlist mein dalain'}
+          </button>
+
+          <div className="mt-6 border border-gold-400/20 bg-[#150510] p-4 space-y-2 text-base text-gray-200">
+            <p className="flex items-start gap-2"><Truck className="w-5 h-5 text-gold-400 shrink-0 mt-0.5" /> {DELIVERY_TEXT}</p>
+            <p className="flex items-start gap-2"><ShieldCheck className="w-5 h-5 text-gold-400 shrink-0 mt-0.5" /> Cash on Delivery ya EasyPaisa (0344-1211053). 7 din exchange — bottle kam az kam 95% bhari ho.</p>
+            {product.id !== 'tester-5ml' && (
+              <p className="text-gray-300">Yaqeen nahi? Pehle <button className="text-gold-300 underline cursor-pointer" onClick={() => onSelectProduct('tester-5ml')}>5ml Tester (Rs. 499)</button> try karen.</p>
+            )}
+          </div>
+
+          {(product.bestFor || product.notFor) && (
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-base">
+              {product.bestFor && (
+                <div className="border border-gold-400/20 p-4">
+                  <h2 className="text-gold-300 font-display font-bold">Kis ke liye behtareen</h2>
+                  <p className="text-gray-200 mt-2 leading-relaxed">{product.bestFor}</p>
+                  {product.occasion && <p className="text-gray-300 mt-2"><strong className="text-white">Mauqa:</strong> {product.occasion}</p>}
+                  {product.season && <p className="text-gray-300"><strong className="text-white">Mosam:</strong> {product.season}</p>}
+                </div>
+              )}
+              {product.notFor && (
+                <div className="border border-white/15 p-4">
+                  <h2 className="text-white font-display font-bold">Kis ke liye nahi</h2>
+                  <p className="text-gray-200 mt-2 leading-relaxed">{product.notFor}</p>
+                  {product.projection && <p className="text-gray-300 mt-2"><strong className="text-white">Projection:</strong> {product.projection}</p>}
+                </div>
+              )}
             </div>
-          </div>
+          )}
+        </div>
+      </div>
 
+      {/* Comparison table (checklist item 17) */}
+      {trio.length === 3 && (
+        <section className="mt-16" id="comparison-table">
+          <h2 className="text-2xl font-display font-bold text-white">Majnu vs Laila vs Dream</h2>
+          <div className="overflow-x-auto mt-5 border border-gold-400/20">
+            <table className="w-full text-left text-base min-w-[560px]">
+              <thead>
+                <tr className="bg-[#1d0a18] text-gold-300">
+                  <th className="p-3 font-display">Khasiyat</th>
+                  {trio.map(p => <th key={p.id} className="p-3 font-display">{p.name}</th>)}
+                </tr>
+              </thead>
+              <tbody className="text-gray-200">
+                <tr className="border-t border-gold-400/10"><td className="p-3 font-semibold text-white">Price (50ml)</td>{trio.map(p => <td key={p.id} className="p-3">{formatPKR(p.price)}</td>)}</tr>
+                <tr className="border-t border-gold-400/10"><td className="p-3 font-semibold text-white">Lasting</td>{trio.map(p => <td key={p.id} className="p-3">{p.longevity}</td>)}</tr>
+                <tr className="border-t border-gold-400/10"><td className="p-3 font-semibold text-white">Intensity</td>{trio.map(p => <td key={p.id} className="p-3">{p.intensity}</td>)}</tr>
+                <tr className="border-t border-gold-400/10"><td className="p-3 font-semibold text-white">Mauqa</td>{trio.map(p => <td key={p.id} className="p-3">{p.occasion || '—'}</td>)}</tr>
+                <tr className="border-t border-gold-400/10"><td className="p-3 font-semibold text-white">Mosam</td>{trio.map(p => <td key={p.id} className="p-3">{p.season || '—'}</td>)}</tr>
+                <tr className="border-t border-gold-400/10"><td className="p-3 font-semibold text-white">Kis ke liye</td>{trio.map(p => <td key={p.id} className="p-3">{p.bestFor || '—'}</td>)}</tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* Tabs */}
+      <div className="mt-16">
+        <div className="flex flex-wrap gap-2 border-b border-gold-400/20">
+          {(['description', 'notes', 'reviews'] as const).map(tab => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-5 py-3 min-h-[44px] text-sm font-bold uppercase tracking-wider cursor-pointer ${activeTab === tab ? 'bg-gold-400 text-black' : 'text-gray-200 hover:text-gold-300'}`}
+            >
+              {tab === 'description' ? 'Tafseel' : tab === 'notes' ? 'Fragrance Notes' : `Verified Reviews (${reviewStats.count})`}
+            </button>
+          ))}
         </div>
 
-      </div>
-
-      {/* Tabs Section (Description, Fragrance Notes, Reviews) */}
-      <div className="mt-20 border-b border-gold-500/10 flex justify-center sm:justify-start gap-4 sm:gap-8 overflow-x-auto pb-0">
-        {(['description', 'notes', 'reviews'] as const).map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`pb-4 text-xs font-bold uppercase tracking-[0.2em] relative transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === tab ? 'text-gold-400' : 'text-gray-500 hover:text-white'
-            }`}
-            id={`tab-trigger-${tab}`}
-          >
-            {tab === 'description' && 'About Scent'}
-            {tab === 'notes' && 'Fragrance Notes ⚜'}
-            {tab === 'reviews' && `Customer Reviews (${reviewsList.length})`}
-            {activeTab === tab && (
-              <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-gold-400" />
-            )}
-          </button>
-        ))}
-      </div>
-
-      {/* Tab Panel Content Stage */}
-      <div className="py-8 min-h-[220px]" id="tab-panel-container">
-        
-        {/* Description Panel */}
         {activeTab === 'description' && (
-          <div className="space-y-4 max-w-3xl animate-in fade-in duration-300">
-            <p className="text-gray-300 text-sm leading-relaxed font-sans">
-              {product.description}
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-gold-500/5 text-xs text-gray-400">
-              <div className="flex items-center gap-2">
-                <CornerDownRight className="w-3.5 h-3.5 text-gold-400" />
-                <span>Excellent projection during the first 3 hours.</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CornerDownRight className="w-3.5 h-3.5 text-gold-400" />
-                <span>Designed for high heat and humid climates.</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CornerDownRight className="w-3.5 h-3.5 text-gold-400" />
-                <span>Supplied with custom magnetic gift outer boxes.</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CornerDownRight className="w-3.5 h-3.5 text-gold-400" />
-                <span>100% cruelty-free, skin-safe cosmetic base.</span>
-              </div>
-            </div>
+          <div className="py-8 text-gray-200 text-base leading-relaxed max-w-3xl">
+            <p>{product.description}</p>
+            <p className="mt-4">Har bottle Zarbadshah ki royal packaging mein aati hai. {DELIVERY_TEXT}.</p>
           </div>
         )}
 
-        {/* Fragrance Notes Panel */}
         {activeTab === 'notes' && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 animate-in fade-in duration-300" id="fragrance-notes-panel">
-            
-            {/* Top Notes */}
-            <div className="p-6 bg-plum-900 border border-gold-400/20 rounded-none space-y-3">
-              <span className="text-[10px] text-gold-400 font-bold uppercase tracking-wider block">INITIAL IMPACT</span>
-              <h4 className="text-white font-display text-sm font-bold uppercase tracking-widest border-b border-gold-400/10 pb-2">Top Notes</h4>
-              <ul className="space-y-2 text-xs text-gray-400 list-disc list-inside">
-                {product.notes.top.map(note => (
-                  <li key={note} className="font-sans">{note}</li>
-                ))}
-              </ul>
-              <p className="text-[10px] text-gray-500 pt-2 italic">Evaporates within the first 15-30 minutes, opening the scent sequence.</p>
-            </div>
-
-            {/* Heart Notes */}
-            <div className="p-6 bg-plum-900 border border-gold-400/20 rounded-none space-y-3">
-              <span className="text-[10px] text-gold-400 font-bold uppercase tracking-wider block">THE SOUL</span>
-              <h4 className="text-white font-display text-sm font-bold uppercase tracking-widest border-b border-gold-400/10 pb-2">Heart Notes</h4>
-              <ul className="space-y-2 text-xs text-gray-400 list-disc list-inside">
-                {product.notes.heart.map(note => (
-                  <li key={note} className="font-sans">{note}</li>
-                ))}
-              </ul>
-              <p className="text-[10px] text-gray-500 pt-2 italic">Develops over 2-3 hours, representing the core identity of the fragrance.</p>
-            </div>
-
-            {/* Base Notes */}
-            <div className="p-6 bg-plum-900 border border-gold-400/20 rounded-none space-y-3">
-              <span className="text-[10px] text-gold-400 font-bold uppercase tracking-wider block">THE COLD DRY DOWN</span>
-              <h4 className="text-white font-display text-sm font-bold uppercase tracking-widest border-b border-gold-400/10 pb-2">Base Notes</h4>
-              <ul className="space-y-2 text-xs text-gray-400 list-disc list-inside">
-                {product.notes.base.map(note => (
-                  <li key={note} className="font-sans">{note}</li>
-                ))}
-              </ul>
-              <p className="text-[10px] text-gray-500 pt-2 italic">The most persistent compounds that stay anchored on fabrics for 12+ hours.</p>
-            </div>
-
+          <div className="py-8 grid grid-cols-1 md:grid-cols-3 gap-5 max-w-4xl">
+            {([['Top Notes', product.notes.top], ['Heart Notes', product.notes.heart], ['Base Notes', product.notes.base]] as const).map(([label, notes]) => (
+              <div key={label} className="border border-gold-400/20 p-5">
+                <h3 className="text-gold-300 font-display font-bold">{label}</h3>
+                <ul className="mt-3 space-y-1.5 text-gray-200 text-base">
+                  {notes.map(n => <li key={n}>• {n}</li>)}
+                </ul>
+              </div>
+            ))}
           </div>
         )}
 
-        {/* Reviews Panel */}
         {activeTab === 'reviews' && (
-          <div className="space-y-8 animate-in fade-in duration-300" id="reviews-panel">
-            
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
-              
-              {/* Existing Reviews List */}
-              <div className="lg:col-span-2 space-y-6">
-                {reviewsList.map((rev) => (
-                  <div key={rev.id} className="p-5 bg-plum-900 border border-gold-400/15 rounded-none space-y-2 shadow-xl">
-                    <div className="flex items-center justify-between">
-                      <span className="text-white text-xs font-bold uppercase tracking-wider">{rev.author}</span>
-                      <span className="text-[10px] text-gray-500 font-mono">{rev.date}</span>
-                    </div>
-                    <div className="flex text-gold-400">
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} className={`w-3 h-3 ${i < rev.rating ? 'fill-gold-400 text-gold-400' : 'text-neutral-800'}`} />
-                      ))}
-                    </div>
-                    <p className="text-gray-300 text-xs leading-relaxed font-sans">{rev.comment}</p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Add Custom Review Form */}
-              <div className="p-6 bg-plum-900 border border-gold-400/20 rounded-none space-y-4 shadow-xl">
-                <h4 className="text-white font-display text-sm font-bold uppercase tracking-wider">Leave a Review</h4>
-                
-                <form onSubmit={handleReviewSubmit} className="space-y-3 font-sans">
-                  <div className="space-y-1">
-                    <label className="text-[10px] text-gray-400 uppercase font-semibold">Your Name</label>
-                    <input
-                      type="text"
-                      value={newReviewAuthor}
-                      onChange={(e) => setNewReviewAuthor(e.target.value)}
-                      placeholder="e.g. Zainab Bibi"
-                      className="w-full bg-black text-xs text-white placeholder-gray-600 px-3 py-2 rounded-none border border-gold-400/20 focus:border-gold-400/50 outline-none"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-[10px] text-gray-400 uppercase font-semibold">Rating Score</label>
-                    <select
-                      value={newReviewRating}
-                      onChange={(e) => setNewReviewRating(Number(e.target.value))}
-                      className="w-full bg-black text-xs text-white px-3 py-2 rounded-none border border-gold-400/20 focus:border-gold-400/50 outline-none"
-                    >
-                      <option value="5">5 Stars (Excellent)</option>
-                      <option value="4">4 Stars (Good)</option>
-                      <option value="3">3 Stars (Average)</option>
-                      <option value="2">2 Stars (Poor)</option>
-                    </select>
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-[10px] text-gray-400 uppercase font-semibold">Comments</label>
-                    <textarea
-                      value={newReviewComment}
-                      onChange={(e) => setNewReviewComment(e.target.value)}
-                      placeholder="Tell us what you smell..."
-                      rows={3}
-                      className="w-full bg-black text-xs text-white placeholder-gray-600 px-3 py-2 rounded-none border border-gold-400/20 focus:border-gold-400/50 outline-none resize-none"
-                      required
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full py-2 bg-gold-400 hover:bg-gold-300 text-black text-[10px] font-bold uppercase tracking-widest rounded-none transition-colors cursor-pointer"
-                  >
-                    Submit Scent Review
-                  </button>
-                </form>
-
-                {reviewSuccess && (
-                  <p className="text-emerald-400 text-xs text-center font-semibold animate-pulse">
-                    ✓ Splendid! Your verification review is simulated successfully.
-                  </p>
-                )}
-              </div>
-
+          <div className="py-8 grid grid-cols-1 lg:grid-cols-2 gap-10" id="reviews-panel">
+            <div>
+              <h3 className="text-white font-display font-bold text-xl">Verified Customer Reviews</h3>
+              {reviews.length === 0 ? (
+                <p className="text-gray-300 text-base mt-4">Abhi is perfume par koi verified review nahi hai. Order milne ke baad aap pehla review de sakte hain — sirf asal kharidar ka review lagega.</p>
+              ) : (
+                <div className="space-y-5 mt-5">
+                  {reviews.map(rev => (
+                    <article key={rev.id} className="border border-gold-400/15 p-4">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="flex items-center gap-0.5">
+                          {[1, 2, 3, 4, 5].map(i => <Star key={i} className={`w-4 h-4 ${i <= rev.rating ? 'fill-gold-400 text-gold-400' : 'text-neutral-700'}`} />)}
+                        </span>
+                        <strong className="text-white">{rev.author}</strong>
+                        {rev.verified === 1 && <span className="inline-flex items-center gap-1 text-emerald-300 text-xs font-bold uppercase"><BadgeCheck className="w-4 h-4" /> Verified Buyer</span>}
+                        <span className="text-gray-400 text-sm">{new Date(rev.created_at).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                      </div>
+                      <p className="text-gray-200 text-base mt-2 leading-relaxed">{rev.comment}</p>
+                    </article>
+                  ))}
+                </div>
+              )}
             </div>
-
+            <form onSubmit={handleReviewSubmit} className="border border-gold-400/20 p-5 h-fit">
+              <h3 className="text-white font-display font-bold text-xl">Apna Review Dein</h3>
+              <p className="text-gray-300 text-sm mt-2">Sirf asal kharidar review de sakte hain. Apna order number (masalan ZB-001) aur wahi mobile number likhen jo order mein diya tha.</p>
+              <div className="space-y-4 mt-5">
+                <div>
+                  <label className="text-sm text-gray-200 font-semibold" htmlFor="rev-name">Aap ka naam</label>
+                  <input id="rev-name" value={revName} onChange={e => setRevName(e.target.value)} required className="w-full mt-1 bg-black border border-gold-400/25 px-3 py-3 text-base text-white outline-none" placeholder="Masalan: Ahmed Khan" />
+                </div>
+                <div>
+                  <label className="text-sm text-gray-200 font-semibold">Rating</label>
+                  <div className="flex gap-1 mt-1" role="radiogroup" aria-label="Rating 1 se 5 stars">
+                    {[1, 2, 3, 4, 5].map(i => (
+                      <button key={i} type="button" onClick={() => setRevRating(i)} aria-label={`${i} star`} className="p-2 min-w-[44px] min-h-[44px] cursor-pointer">
+                        <Star className={`w-7 h-7 ${i <= revRating ? 'fill-gold-400 text-gold-400' : 'text-neutral-600'}`} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="text-sm text-gray-200 font-semibold" htmlFor="rev-comment">Review</label>
+                  <textarea id="rev-comment" value={revComment} onChange={e => setRevComment(e.target.value)} required rows={3} className="w-full mt-1 bg-black border border-gold-400/25 px-3 py-3 text-base text-white outline-none" placeholder="Khushbu kaisi lagi? Lasting kitni rahi?" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-sm text-gray-200 font-semibold" htmlFor="rev-order">Order Number</label>
+                    <input id="rev-order" value={revOrderRef} onChange={e => setRevOrderRef(e.target.value)} required className="w-full mt-1 bg-black border border-gold-400/25 px-3 py-3 text-base text-white outline-none" placeholder="ZB-001" />
+                  </div>
+                  <div>
+                    <label className="text-sm text-gray-200 font-semibold" htmlFor="rev-phone">Mobile Number</label>
+                    <input id="rev-phone" value={revPhone} onChange={e => setRevPhone(e.target.value)} required className="w-full mt-1 bg-black border border-gold-400/25 px-3 py-3 text-base text-white outline-none" placeholder="03XXXXXXXXX" />
+                  </div>
+                </div>
+                {revError && <p className="text-rose-300 text-sm">{revError}</p>}
+                {revMessage && <p className="text-emerald-300 text-sm">{revMessage}</p>}
+                <button type="submit" disabled={revSubmitting} className="w-full py-3.5 min-h-[44px] gold-gradient-bg text-black text-sm font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50">
+                  {revSubmitting ? 'Bhej rahe hain...' : 'Verified Review Bhejen'}
+                </button>
+              </div>
+            </form>
           </div>
         )}
-
       </div>
 
-      {/* Related Products Panel */}
       {relatedProducts.length > 0 && (
-        <section className="mt-24 border-t border-gold-500/5 pt-16">
-          <div className="mb-10 text-center sm:text-left">
-            <span className="text-[10px] text-gold-400 font-bold uppercase tracking-[0.35em] block">YOU MAY ALSO ADORE</span>
-            <h2 className="text-2xl font-display text-white font-bold tracking-wider">Related Scents</h2>
-          </div>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+        <section className="mt-16">
+          <h2 className="text-2xl font-display font-bold text-white flex items-center gap-2"><Award className="w-6 h-6 text-gold-400" /> Mazeed Royal Khushbuen</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-6">
             {relatedProducts.map(p => (
-              <ProductCard
-                key={p.id}
-                product={p}
-                isWishlisted={wishlistIds.includes(p.id)}
-                onToggleWishlist={onToggleWishlist}
-                onAddToCart={(prod, sz, ev) => onAddToCart(prod, sz, 1, ev)}
-                onBuyNow={onBuyNow}
-                onSelect={onSelectProduct}
-              />
+              <ProductCard key={p.id} product={p} isWishlisted={wishlistIds.includes(p.id)} onToggleWishlist={onToggleWishlist} onAddToCart={(prod, sz, ev) => onAddToCart(prod, sz, 1, ev)} onBuyNow={onBuyNow} onSelect={onSelectProduct} />
             ))}
           </div>
         </section>
       )}
-
-      {/* Recently Viewed Products Panel */}
-      {recentlyViewed.length > 1 && (
-        <section className="mt-24 border-t border-gold-400/10 pt-16">
-          <div className="mb-10 text-center sm:text-left">
-            <span className="text-[10px] text-gold-400 font-bold uppercase tracking-[0.35em] block">YOUR RECENT EXPLORATIONS</span>
-            <h2 className="text-2xl font-display text-white font-bold tracking-wider">Recently Viewed</h2>
-          </div>
-          
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-6">
-            {recentlyViewed
-              .filter(p => p.id !== product.id)
-              .slice(0, 5)
-              .map(p => (
-                <div 
-                  key={p.id}
-                  onClick={() => onSelectProduct(p.id)}
-                  className="group cursor-pointer bg-plum-900 hover:bg-[#121212] border border-gold-400/10 hover:border-gold-400/30 p-3 rounded-none transition-all"
-                  id={`recent-view-card-${p.id}`}
-                >
-                  <div className="aspect-square bg-black overflow-hidden rounded-none mb-3">
-                    <PerfumeImage 
-                      src={p.image} 
-                      alt={p.name} 
-                      fallbackTitle={p.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
-                    />
-                  </div>
-                  <h4 className="text-white text-xs font-semibold tracking-wide font-display group-hover:text-gold-400 transition-colors">{p.name}</h4>
-                  <p className="text-gold-400 text-[10px] font-mono mt-1">{formatPKR(p.price)}</p>
-                </div>
-              ))}
-          </div>
-        </section>
-      )}
-
     </div>
   );
 }
