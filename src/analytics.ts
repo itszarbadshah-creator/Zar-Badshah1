@@ -1,6 +1,6 @@
 // Analytics: GA4 + Meta Pixel + TikTok Pixel (checklist item 23).
 // IDs are filled in once the accounts are created; events are queued safely before that.
-export const GA4_ID = ''; // e.g. 'G-XXXXXXXXXX'
+export const GA4_ID = 'G-LM8B2W28HG'; // e.g. 'G-XXXXXXXXXX'
 export const META_PIXEL_ID = ''; // e.g. '123456789012345'
 export const TIKTOK_PIXEL_ID = ''; // e.g. 'CXXXXXXXXXXXXXXXXXXX'
 
@@ -26,7 +26,7 @@ export function initAnalytics() {
     window.dataLayer = window.dataLayer || [];
     window.gtag = (...args: any[]) => window.dataLayer!.push(args);
     window.gtag('js', new Date());
-    window.gtag('config', GA4_ID, { send_page_view: false });
+    /* config + first page_view already sent by the static snippet in index.html */
   }
   if (META_PIXEL_ID) {
     const s = document.createElement('script');
