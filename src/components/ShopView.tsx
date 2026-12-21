@@ -50,8 +50,9 @@ export default function ShopView({
     let result = [...products];
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase().trim();
-      result = result.filter(p =>
-        p.name.toLowerCase().includes(query) ||
+      // Name matches win: "dream" shows Dream only
+      const nameMatches = result.filter(p => p.name.toLowerCase().includes(query));
+      result = nameMatches.length > 0 ? nameMatches : result.filter(p =>
         p.shortDescription.toLowerCase().includes(query) ||
         [...p.notes.top, ...p.notes.heart, ...p.notes.base].some(n => n.toLowerCase().includes(query))
       );

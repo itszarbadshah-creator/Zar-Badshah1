@@ -258,11 +258,12 @@ export const GIFT_WRAP_FEE = 250;
 
 // Whole-rupee pricing (checklist item 2): 100ml = 50ml price + 60%, rounded to the nearest rupee.
 export const priceForSize = (product: Product, size: string): number => {
-  if (size === '100ml') return Math.round(product.price * 1.6);
+  // 100ml = 50ml + 60%, rounded UP to a whole rupee (Majnu: 2499 x 1.6 = 3998.4 -> Rs. 3,999)
+  if (size === '100ml') return Math.ceil(product.price * 1.6);
   return product.price;
 };
 export const originalPriceForSize = (product: Product, size: string): number => {
-  if (size === '100ml') return Math.round(product.originalPrice * 1.6);
+  if (size === '100ml') return Math.ceil(product.originalPrice * 1.6);
   return product.originalPrice;
 };
 // Per-ml saving of 100ml vs two 50ml bottles, in whole rupees

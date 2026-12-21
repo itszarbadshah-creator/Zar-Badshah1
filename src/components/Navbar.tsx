@@ -37,14 +37,13 @@ export default function Navbar({
 
   const visible = products.filter(p => !p.isHidden);
   const q = searchQuery.trim().toLowerCase();
-  const results = q
-    ? visible.filter(p =>
-        p.name.toLowerCase().includes(q) ||
-        p.shortDescription.toLowerCase().includes(q) ||
-        p.collection.includes(q) ||
-        [...p.notes.top, ...p.notes.heart, ...p.notes.base].some(n => n.toLowerCase().includes(q))
-      )
-    : [];
+  // Name matches win: searching "dream" shows Dream only, not every product mentioning the word
+  const nameMatches = q ? visible.filter(p => p.name.toLowerCase().includes(q)) : [];
+  const results = !q ? [] : nameMatches.length > 0 ? nameMatches : visible.filter(p =>
+    p.shortDescription.toLowerCase().includes(q) ||
+    p.collection.includes(q) ||
+    [...p.notes.top, ...p.notes.heart, ...p.notes.base].some(n => n.toLowerCase().includes(q))
+  );
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
