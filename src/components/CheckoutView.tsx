@@ -309,7 +309,7 @@ Please verify my order. Thank you!`;
                       <input type="radio" checked={paymentMethod === 'cod'} onChange={() => {}} className="accent-gold-450" />
                     </div>
                     <p className="text-[10px] text-gray-500 leading-relaxed font-sans">
-                      Pay directly in cash to the courier representative when your royal fragrances arrive at your doorstep.
+                      Pay <strong className="text-white">{formatPKR(finalTotal)}</strong> in cash to the courier representative when your royal fragrances arrive at your doorstep.
                     </p>
                   </label>
 
@@ -410,6 +410,13 @@ Please verify my order. Thank you!`;
                 </div>
               </div>
 
+              <div className="border border-gold-400/25 bg-black p-4 text-sm text-gray-200 leading-relaxed space-y-2">
+                <p><strong className="text-gold-300">Agla step:</strong> "Place Secure Order" dabane par aap ki order slip WhatsApp mein khul jayegi — bas <strong className="text-white">Send</strong> daba dein taake hum order foran confirm kar saken. Order is website par bhi save ho jayega aur aap use track kar sakenge.</p>
+                {paymentMethod === 'cod' && <p>Cash on Delivery: delivery ke waqt courier ko <strong className="text-white">{formatPKR(finalTotal)}</strong> cash dein.</p>}
+                {paymentMethod === 'easypaisa' && <p>EasyPaisa: <strong className="text-white">{formatPKR(finalTotal)}</strong> 0344-1211053 (Zarbadshah Perfumes) par bhejen aur screenshot WhatsApp par bhej dein.</p>}
+                <p className="text-gray-300">Order karne se aap hamari 7-day exchange policy se mutafiq hain. Koi credit card darkaar nahi.</p>
+              </div>
+
               {/* Place order Trigger button */}
               <div className="pt-4">
                 <button
@@ -429,12 +436,6 @@ Please verify my order. Thank you!`;
                 </button>
               </div>
 
-              <div className="border border-gold-400/25 bg-black p-4 text-sm text-gray-200 leading-relaxed space-y-2">
-                <p><strong className="text-gold-300">Agla step:</strong> "Place Secure Order" dabane par aap ki order slip WhatsApp mein khul jayegi — bas <strong className="text-white">Send</strong> daba dein taake hum order foran confirm kar saken. Order is website par bhi save ho jayega aur aap use track kar sakenge.</p>
-                {paymentMethod === 'cod' && <p>Cash on Delivery: delivery ke waqt courier ko <strong className="text-white">{formatPKR(finalTotal)}</strong> cash dein.</p>}
-                {paymentMethod === 'easypaisa' && <p>EasyPaisa: <strong className="text-white">{formatPKR(finalTotal)}</strong> 0344-1211053 (Zarbadshah Perfumes) par bhejen aur screenshot WhatsApp par bhej dein.</p>}
-                <p className="text-gray-300">Order karne se aap hamari 7-day exchange policy se mutafiq hain. Koi credit card darkaar nahi.</p>
-              </div>
 
             </div>
 

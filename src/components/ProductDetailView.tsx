@@ -128,7 +128,7 @@ export default function ProductDetailView({
   const trio = allProducts.filter(p => ['majnu', 'laila', 'dream'].includes(p.id));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" id={`product-detail-view-${product.id}`}>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-32 md:pb-12" id={`product-detail-view-${product.id}`}>
       <div className="flex items-center gap-2 text-sm text-gray-300 mb-8">
         <button className="hover:text-gold-400 cursor-pointer min-h-[44px]" onClick={() => onSelectProduct('')}>Shop</button>
         <ChevronRight className="w-4 h-4" />
